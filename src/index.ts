@@ -1,8 +1,8 @@
 import "reflect-metadata";
 import { createApp } from "./app";
-import { initializeDatabase, closeDatabase } from "@/database/data-source";
-import { config } from "@/config/environment";
-import { Logger } from "./utils/logger/logger";
+import { initializeDatabase, closeDatabase } from "./database/data-source";
+import { config } from "./config/environment";
+import { Logger } from "./utils/logs/logger";
 
 async function startServer(): Promise<void> {
   try {

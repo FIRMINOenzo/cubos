@@ -1,9 +1,10 @@
-import "reflect-metadata";
-import express, { Express, Request, Response } from "express";
-import cors from "cors";
-import { config } from "./config/environment";
-import { errorHandler } from "./middleware/error.handler";
-import { apiRoutes } from "./routes";
+import 'reflect-metadata';
+import express from 'express';
+import cors from 'cors';
+import type { Express, Request, Response } from 'express';
+import { config } from './config/environment';
+import { errorHandler } from './middleware/error.handler';
+import { apiRoutes } from './routes';
 
 export const createApp = (): Express => {
   const app = express();
@@ -12,20 +13,20 @@ export const createApp = (): Express => {
     cors({
       origin: config.cors.origin,
       credentials: true,
-    })
+    }),
   );
 
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  app.get("/health", (req: Request, res: Response) => {
+  app.get('/health', (req: Request, res: Response) => {
     res.status(200).json({
-      status: "OK",
+      status: 'OK',
       timestamp: new Date().toISOString(),
     });
   });
 
-  app.use("/api", apiRoutes);
+  app.use('/api', apiRoutes);
 
   app.use(errorHandler);
 

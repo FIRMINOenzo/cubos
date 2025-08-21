@@ -6,7 +6,7 @@ export class AppError extends Error {
   constructor(
     message: string,
     statusCode = 400,
-    error?: Record<string, unknown>
+    error?: Record<string, unknown>,
   ) {
     super(message);
     this.statusCode = statusCode;

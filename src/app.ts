@@ -1,10 +1,9 @@
 import "reflect-metadata";
 import express, { Express, Request, Response } from "express";
 import cors from "cors";
-import { config } from "@/config/environment";
-import { errorHandler } from "@/middleware/error-handler";
-import { notFoundHandler } from "@/middleware/not-found";
-import { apiRoutes } from "@/routes";
+import { config } from "./config/environment";
+import { errorHandler } from "./middleware/error.handler";
+import { apiRoutes } from "./routes";
 
 export const createApp = (): Express => {
   const app = express();
@@ -28,7 +27,6 @@ export const createApp = (): Express => {
 
   app.use("/api", apiRoutes);
 
-  app.use(notFoundHandler);
   app.use(errorHandler);
 
   return app;

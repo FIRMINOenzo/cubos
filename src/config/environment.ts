@@ -24,10 +24,16 @@ export const config = {
 
   jwt: {
     secret: getEnvVar('JWT_SECRET'),
-    expiresIn: getEnvVar('JWT_EXPIRES_IN', '24h'),
+    expiresIn: Number(getEnvVar('JWT_EXPIRES_IN', '3600000')),
   },
 
   cors: {
     origin: getEnvVar('CORS_ORIGIN', 'http://localhost:3000'),
+  },
+
+  compliance: {
+    baseUrl: getEnvVar('COMPLIANCE_BASE_URL'),
+    email: getEnvVar('COMPLIANCE_EMAIL'),
+    password: getEnvVar('COMPLIANCE_PASSWORD'),
   },
 } as const;

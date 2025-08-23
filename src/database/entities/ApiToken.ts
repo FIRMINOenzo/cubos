@@ -10,29 +10,29 @@ import {
 @Entity('api_tokens')
 export class ApiToken extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  id: string;
 
   @Column({ type: 'varchar', length: 100, nullable: false })
-  provider!: string; // 'compliance', 'payment', 'notification', etc.
+  provider: string;
 
   @Column({ type: 'varchar', length: 100, nullable: false })
-  tokenType!: string; // 'access_token', 'refresh_token', 'api_key', etc.
+  tokenType: string;
 
   @Column({ type: 'text', nullable: false })
-  token!: string;
+  token: string;
 
   @Column({ type: 'timestamp', nullable: true })
-  expiresAt!: Date | null; // null para tokens que não expiram
+  expiresAt: Date | null;
 
   @Column({ type: 'json', nullable: true })
-  metadata!: Record<string, any> | null; // dados extras específicos do provider
+  metadata: Record<string, any> | null;
 
   @Column({ type: 'boolean', default: true })
-  isActive!: boolean;
+  isActive: boolean;
 
   @CreateDateColumn()
-  createdAt!: Date;
+  createdAt: Date;
 
   @UpdateDateColumn()
-  updatedAt!: Date;
+  updatedAt: Date;
 }

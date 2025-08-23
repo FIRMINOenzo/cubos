@@ -5,19 +5,25 @@
 import 'reflect-metadata';
 import { Repository } from 'typeorm';
 import { AppDataSource } from '../database/data-source';
-import { ApiToken, Person } from '../database/entities';
+import { Account, ApiToken, Person } from '../database/entities';
 import { container } from 'tsyringe';
 
 export const TOKENS = {
+  AccountRepository: Symbol.for('AccountRepository'),
   PersonRepository: Symbol.for('PersonRepository'),
   ApiTokenRepository: Symbol.for('ApiTokenRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
   LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
+  CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
 } as const;
 
 export function setupContainer(): void {
+  container.register<Repository<Account>>(TOKENS.AccountRepository, {
+    useFactory: () => AppDataSource.getRepository(Account),
+  });
+
   container.register<Repository<Person>>(TOKENS.PersonRepository, {
     useFactory: () => AppDataSource.getRepository(Person),
   });
@@ -47,5 +53,11 @@ export function setupContainer(): void {
     TOKENS.LoginPersonUseCase,
     require('../domains/person/use-cases/login-person.usecase')
       .LoginPersonUseCase,
+  );
+
+  container.registerSingleton(
+    TOKENS.CreateAccountUseCase,
+    require('../domains/account/use-cases/create-account.usecase')
+      .CreateAccountUseCase,
   );
 }

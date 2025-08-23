@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import type { Router as ExpressRouter } from 'express';
-import { personRoutes } from './person.routes';
+import { accountRoutes } from './account.routes';
 import { loginRoutes } from './login.routes';
+import { personRoutes } from './person.routes';
 
 const router: ExpressRouter = Router();
 
@@ -14,7 +15,8 @@ router.get('/', (req, res) => {
   });
 });
 
-router.use('/people', personRoutes);
+router.use('/accounts', accountRoutes);
 router.use('/login', loginRoutes);
+router.use('/people', personRoutes);
 
 export { router as apiRoutes };

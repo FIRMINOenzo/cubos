@@ -4,9 +4,11 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Account } from './Account';
 
 @Entity('people')
 export class Person extends BaseEntity {
@@ -31,4 +33,7 @@ export class Person extends BaseEntity {
 
   @Column({ type: 'boolean', default: false })
   isDeleted: boolean;
+
+  @OneToMany(() => Account, (account) => account.person)
+  accounts: Account[];
 }

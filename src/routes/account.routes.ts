@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import { container } from 'tsyringe';
+import type { Router as ExpressRouter } from 'express';
+import { AccountController } from '../controllers/account.controller';
+import { validationMiddleware } from '../middleware/validation.middleware';
+import { authMiddleware } from '../middleware/auth.middleware';
+import { CreateAccountRequest } from '../domains/account/dtos';
+
+const router: ExpressRouter = Router();
+
+router.post(
+  '/',
+  authMiddleware,
+  (req, res, next) =>
+    void validationMiddleware<CreateAccountRequest>(CreateAccountRequest)(
+      req,
+      res,
+      next,
+    ),
+  (req, res, next) =>
+    void container.resolve(AccountController).createAccount(req, res, next),
+);
+
+export { router as accountRoutes };

@@ -8,6 +8,13 @@ import { CreateAccountRequest } from '../domains/account/dtos';
 
 const router: ExpressRouter = Router();
 
+router.get(
+  '/',
+  authMiddleware,
+  (req, res, next) =>
+    void container.resolve(AccountController).listAccounts(req, res, next),
+);
+
 router.post(
   '/',
   authMiddleware,

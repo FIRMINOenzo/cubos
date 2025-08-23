@@ -7,6 +7,7 @@ import { ComplianceProvider } from '../providers/compliance-api/compliance.provi
 import { CreatePersonUseCase } from '../domains/person/use-cases/create-person.usecase';
 import { LoginPersonUseCase } from '../domains/person/use-cases/login-person.usecase';
 import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
+import { ListAccountsUseCase } from '../domains/account/use-cases/list-accounts.usecase';
 import { testDataSource } from './setup';
 
 export const TOKENS = {
@@ -18,6 +19,7 @@ export const TOKENS = {
   CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
   LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
   CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
+  ListAccountsUseCase: Symbol.for('ListAccountsUseCase'),
 } as const;
 
 export function setupTestContainer(): void {
@@ -58,6 +60,11 @@ export function setupTestContainer(): void {
   container.registerSingleton<CreateAccountUseCase>(
     TOKENS.CreateAccountUseCase,
     CreateAccountUseCase,
+  );
+
+  container.registerSingleton<ListAccountsUseCase>(
+    TOKENS.ListAccountsUseCase,
+    ListAccountsUseCase,
   );
 }
 

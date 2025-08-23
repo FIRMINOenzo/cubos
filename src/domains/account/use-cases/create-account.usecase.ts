@@ -1,3 +1,4 @@
+import { injectable, inject } from 'tsyringe';
 import { UseCase } from '../../../utils/use-cases';
 import { AccountResponse, CreateAccountRequest } from '../dtos';
 import { Repository } from 'typeorm';
@@ -5,12 +6,16 @@ import { Account } from '../../../database/entities';
 import { AppError } from '../../../utils/errors';
 import { CryptoService } from '../../../services';
 import { ComplianceProvider } from '../../../providers/compliance-api/compliance.provider';
+import { TOKENS } from '../../../config/container';
 
+@injectable()
 export class CreateAccountUseCase
   implements UseCase<CreateAccountRequest, AccountResponse>
 {
   constructor(
+    @inject(TOKENS.AccountRepository)
     private readonly accountRepository: Repository<Account>,
+    @inject(TOKENS.ComplianceProvider)
     private readonly complianceProvider: ComplianceProvider,
   ) {}
 

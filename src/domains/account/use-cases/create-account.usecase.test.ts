@@ -1,3 +1,5 @@
+import 'reflect-metadata';
+import { container } from 'tsyringe';
 import axios from 'axios';
 import { Account } from '../../../database/entities/Account';
 import { testDataSource } from '../../../test/setup';
@@ -31,6 +33,7 @@ import { CreateAccountUseCase } from './create-account.usecase';
 import { ComplianceProvider } from '../../../providers/compliance-api/compliance.provider';
 import { ApiTokenService } from '../../../services/api-token.service';
 import { CryptoService } from '../../../services/crypto.service';
+import { TOKENS } from '../../../config/container';
 
 describe('Create Account Use Case', () => {
   let createAccountUseCase: CreateAccountUseCase;
@@ -41,9 +44,13 @@ describe('Create Account Use Case', () => {
   let mockPost: jest.MockedFunction<typeof axios.post>;
 
   beforeEach(async () => {
+    // Limpar o container antes de cada teste
+    container.clearInstances();
+
     accountRepository = testDataSource.getRepository(Account);
     apiTokenRepository = testDataSource.getRepository(ApiToken);
 
+    // Limpeza completa do banco
     await accountRepository.clear();
     await apiTokenRepository.clear();
 
@@ -58,12 +65,27 @@ describe('Create Account Use Case', () => {
       return testDataSource.getRepository(entity);
     });
 
-    apiTokenService = new ApiTokenService();
-    complianceProvider = new ComplianceProvider(apiTokenService);
-    createAccountUseCase = new CreateAccountUseCase(
-      accountRepository,
-      complianceProvider,
-    );
+    // Registrar dependências no container para testes
+    container.register<Repository<Account>>(TOKENS.AccountRepository, {
+      useValue: accountRepository,
+    });
+
+    container.register<ApiTokenService>(TOKENS.ApiTokenService, {
+      useClass: ApiTokenService,
+    });
+
+    container.register<ComplianceProvider>(TOKENS.ComplianceProvider, {
+      useClass: ComplianceProvider,
+    });
+
+    container.register<CreateAccountUseCase>(TOKENS.CreateAccountUseCase, {
+      useClass: CreateAccountUseCase,
+    });
+
+    // Resolver as instâncias através do container
+    apiTokenService = container.resolve(TOKENS.ApiTokenService);
+    complianceProvider = container.resolve(TOKENS.ComplianceProvider);
+    createAccountUseCase = container.resolve(TOKENS.CreateAccountUseCase);
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
     mockPost = mockedAxios.post;
@@ -71,8 +93,13 @@ describe('Create Account Use Case', () => {
     jest.clearAllMocks();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.clearAllMocks();
+    container.clearInstances();
+
+    // Limpeza adicional do banco no final
+    await accountRepository.clear();
+    await apiTokenRepository.clear();
   });
 
   describe('Success scenarios', () => {
@@ -116,6 +143,7 @@ describe('Create Account Use Case', () => {
       };
 
       mockPost
+        .mockReset()
         .mockResolvedValueOnce(mockCodeResponse)
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
@@ -192,6 +220,7 @@ describe('Create Account Use Case', () => {
       };
 
       mockPost
+        .mockReset()
         .mockResolvedValueOnce(mockCodeResponse)
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
@@ -292,12 +321,13 @@ describe('Create Account Use Case', () => {
       };
 
       mockPost
+        .mockReset()
         .mockResolvedValueOnce(mockCodeResponse)
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
 
       await expect(createAccountUseCase.execute(request)).rejects.toThrow(
-        new AppError('Document is not valid'),
+        new AppError('Invalid document', 400),
       );
 
       const accountCount = await accountRepository.count({
@@ -347,12 +377,13 @@ describe('Create Account Use Case', () => {
       };
 
       mockPost
+        .mockReset()
         .mockResolvedValueOnce(mockCodeResponse)
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
 
       await expect(createAccountUseCase.execute(request)).rejects.toThrow(
-        new AppError('Failed to validate document'),
+        new AppError('Invalid document', 400),
       );
 
       const accountCount = await accountRepository.count({

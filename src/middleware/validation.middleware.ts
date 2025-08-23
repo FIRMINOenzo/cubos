@@ -23,10 +23,7 @@ export function validationMiddleware<T extends object>(
           })
           .flat();
 
-        throw new AppError('Invalid input data', 400, {
-          validationErrors: errorMessages,
-          fields: errors.map((error) => error.property),
-        });
+        throw new AppError(errorMessages.join(', '), 400);
       }
 
       req.body = dto;

@@ -4,7 +4,10 @@ import type { Router as ExpressRouter } from 'express';
 import { AccountController } from '../controllers/account.controller';
 import { validationMiddleware } from '../middleware/validation.middleware';
 import { authMiddleware } from '../middleware/auth.middleware';
-import { CreateAccountRequest } from '../domains/account/dtos';
+import {
+  CreateAccountRequest,
+  CreateCardRequest,
+} from '../domains/account/dtos';
 
 const router: ExpressRouter = Router();
 
@@ -26,6 +29,19 @@ router.post(
     ),
   (req, res, next) =>
     void container.resolve(AccountController).createAccount(req, res, next),
+);
+
+router.post(
+  '/:accountId/cards',
+  authMiddleware,
+  (req, res, next) =>
+    void validationMiddleware<CreateCardRequest>(CreateCardRequest)(
+      req,
+      res,
+      next,
+    ),
+  (req, res, next) =>
+    void container.resolve(AccountController).createCard(req, res, next),
 );
 
 export { router as accountRoutes };

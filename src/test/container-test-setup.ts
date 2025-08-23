@@ -1,25 +1,28 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
 import { Repository } from 'typeorm';
-import { Account, ApiToken, Person } from '../database/entities';
+import { Account, ApiToken, Person, Card } from '../database/entities';
 import { ApiTokenService } from '../services/api-token.service';
 import { ComplianceProvider } from '../providers/compliance-api/compliance.provider';
 import { CreatePersonUseCase } from '../domains/person/use-cases/create-person.usecase';
 import { LoginPersonUseCase } from '../domains/person/use-cases/login-person.usecase';
 import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
 import { ListAccountsUseCase } from '../domains/account/use-cases/list-accounts.usecase';
+import { CreateCardUseCase } from '../domains/account/use-cases/create-card.usecase';
 import { testDataSource } from './setup';
 
 export const TOKENS = {
   AccountRepository: Symbol.for('AccountRepository'),
   PersonRepository: Symbol.for('PersonRepository'),
   ApiTokenRepository: Symbol.for('ApiTokenRepository'),
+  CardRepository: Symbol.for('CardRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
   LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
   CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
   ListAccountsUseCase: Symbol.for('ListAccountsUseCase'),
+  CreateCardUseCase: Symbol.for('CreateCardUseCase'),
 } as const;
 
 export function setupTestContainer(): void {
@@ -35,6 +38,10 @@ export function setupTestContainer(): void {
 
   container.register<Repository<ApiToken>>(TOKENS.ApiTokenRepository, {
     useFactory: () => testDataSource.getRepository(ApiToken),
+  });
+
+  container.register<Repository<Card>>(TOKENS.CardRepository, {
+    useFactory: () => testDataSource.getRepository(Card),
   });
 
   container.registerSingleton<ApiTokenService>(
@@ -65,6 +72,11 @@ export function setupTestContainer(): void {
   container.registerSingleton<ListAccountsUseCase>(
     TOKENS.ListAccountsUseCase,
     ListAccountsUseCase,
+  );
+
+  container.registerSingleton<CreateCardUseCase>(
+    TOKENS.CreateCardUseCase,
+    CreateCardUseCase,
   );
 }
 

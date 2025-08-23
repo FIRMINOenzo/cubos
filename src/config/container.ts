@@ -5,19 +5,21 @@
 import 'reflect-metadata';
 import { Repository } from 'typeorm';
 import { AppDataSource } from '../database/data-source';
-import { Account, ApiToken, Person } from '../database/entities';
+import { Account, ApiToken, Person, Card } from '../database/entities';
 import { container } from 'tsyringe';
 
 export const TOKENS = {
   AccountRepository: Symbol.for('AccountRepository'),
   PersonRepository: Symbol.for('PersonRepository'),
   ApiTokenRepository: Symbol.for('ApiTokenRepository'),
+  CardRepository: Symbol.for('CardRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
   LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
   CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
   ListAccountsUseCase: Symbol.for('ListAccountsUseCase'),
+  CreateCardUseCase: Symbol.for('CreateCardUseCase'),
 } as const;
 
 export function setupContainer(): void {
@@ -31,6 +33,10 @@ export function setupContainer(): void {
 
   container.register<Repository<ApiToken>>(TOKENS.ApiTokenRepository, {
     useFactory: () => AppDataSource.getRepository(ApiToken),
+  });
+
+  container.register<Repository<Card>>(TOKENS.CardRepository, {
+    useFactory: () => AppDataSource.getRepository(Card),
   });
 
   container.registerSingleton(
@@ -66,5 +72,11 @@ export function setupContainer(): void {
     TOKENS.ListAccountsUseCase,
     require('../domains/account/use-cases/list-accounts.usecase')
       .ListAccountsUseCase,
+  );
+
+  container.registerSingleton(
+    TOKENS.CreateCardUseCase,
+    require('../domains/account/use-cases/create-card.usecase')
+      .CreateCardUseCase,
   );
 }

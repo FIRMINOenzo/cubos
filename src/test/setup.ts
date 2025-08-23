@@ -1,26 +1,55 @@
-import "reflect-metadata";
-import { DataSource } from "typeorm";
+import 'reflect-metadata';
+import { config } from '../config/environment';
+import { DataSource } from 'typeorm';
 
-export const testDataSource = new DataSource({
-  type: "sqlite",
-  database: ":memory:",
-  synchronize: true,
-  logging: false,
-  entities: ["src/database/entities/**/*.ts"],
-});
+let testDataSource: DataSource;
+
+export const setupTestDatabase = async (): Promise<DataSource> => {
+  testDataSource = new DataSource({
+    type: 'postgres',
+    host: config.database.host,
+    port: config.database.port,
+    username: config.database.username,
+    password: config.database.password,
+    database: config.database.database,
+    schema: 'tests',
+    synchronize: true,
+    logging: false,
+    entities: [__dirname + '/../database/entities/*.ts'],
+    migrations: [__dirname + '/../database/migrations/*.ts'],
+  });
+
+  await testDataSource.initialize();
+  return testDataSource;
+};
+
+export const cleanupTestDatabase = async (): Promise<void> => {
+  if (testDataSource?.isInitialized) {
+    await testDataSource.destroy();
+  }
+};
+
+export const clearDatabase = async (): Promise<void> => {
+  if (testDataSource?.isInitialized) {
+    const entities = testDataSource.entityMetadatas;
+
+    for (const entity of entities) {
+      const repository = testDataSource.getRepository(entity.name);
+      await repository.clear();
+    }
+  }
+};
+
+export { testDataSource };
 
 beforeAll(async () => {
-  await testDataSource.initialize();
+  await setupTestDatabase();
 });
 
 afterAll(async () => {
-  await testDataSource.destroy();
+  await cleanupTestDatabase();
 });
 
-beforeEach(async () => {
-  const entities = testDataSource.entityMetadatas;
-  for (const entity of entities) {
-    const repository = testDataSource.getRepository(entity.name);
-    await repository.clear();
-  }
+afterEach(async () => {
+  await clearDatabase();
 });

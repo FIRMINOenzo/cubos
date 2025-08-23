@@ -216,18 +216,6 @@ export class ComplianceProvider {
         );
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
-        throw new AppError('Validation service unavailable', 503, {
-          service: 'compliance',
-          document: request.document,
-        });
-      }
-
-      if (error instanceof AppError) {
-        throw error;
-      }
-
       throw new AppError((error as Error).message, 500, {
         originalError: (error as Error).message,
         document: request.document,

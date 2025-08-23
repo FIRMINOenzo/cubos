@@ -1,34 +1,34 @@
 import { injectable, inject } from 'tsyringe';
 import { UseCase } from '../../../utils/use-cases';
-import { AccountResponse, CreateAccountRequest } from '../dtos';
+import { PersonResponse, CreatePersonRequest } from '../dtos';
 import { Repository } from 'typeorm';
-import { Account } from '../../../database/entities';
+import { Person } from '../../../database/entities';
 import { AppError } from '../../../utils/errors';
 import { CryptoService } from '../../../services';
 import { ComplianceProvider } from '../../../providers/compliance-api/compliance.provider';
 import { TOKENS } from '../../../config/container';
 
 @injectable()
-export class CreateAccountUseCase
-  implements UseCase<CreateAccountRequest, AccountResponse>
+export class CreatePersonUseCase
+  implements UseCase<CreatePersonRequest, PersonResponse>
 {
   constructor(
-    @inject(TOKENS.AccountRepository)
-    private readonly accountRepository: Repository<Account>,
+    @inject(TOKENS.PersonRepository)
+    private readonly personRepository: Repository<Person>,
     @inject(TOKENS.ComplianceProvider)
     private readonly complianceProvider: ComplianceProvider,
   ) {}
 
-  async execute(input: CreateAccountRequest): Promise<AccountResponse> {
+  async execute(input: CreatePersonRequest): Promise<PersonResponse> {
     const cleanDocument = input.document.replace(/\D/g, '');
 
-    const existingAccount = await this.accountRepository.existsBy({
+    const existingPerson = await this.personRepository.existsBy({
       document: cleanDocument,
       isDeleted: false,
     });
 
-    if (existingAccount) {
-      throw new AppError('Account already exists', 400, {
+    if (existingPerson) {
+      throw new AppError('Person already exists', 400, {
         document: cleanDocument,
       });
     }
@@ -40,13 +40,13 @@ export class CreateAccountUseCase
 
     const hashedPassword = await CryptoService.hashPassword(input.password);
 
-    const createdAccount = await this.accountRepository.save({
+    const createdPerson = await this.personRepository.save({
       name: input.name.trim(),
       document: cleanDocument,
       password: hashedPassword,
       isDeleted: false,
     });
 
-    return new AccountResponse(createdAccount);
+    return new PersonResponse(createdPerson);
   }
 }

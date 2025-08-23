@@ -1,60 +1,60 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import { Account } from '../../../database/entities/Account';
+import { Person } from '../../../database/entities';
 import { Repository } from 'typeorm';
 import { AppError } from '../../../utils/errors/app.error';
-import { LoginAccountRequest } from '../dtos/login-account.request';
-import { LoginAccountUseCase } from './login-account.usecase';
+import { LoginRequest } from '../dtos/login.request';
+import { LoginPersonUseCase } from './login-person.usecase';
 import { CryptoService } from '../../../services/crypto.service';
 import { JwtService } from '../../../services/jwt.service';
 import { TOKENS } from '../../../test/container-test-setup';
 
-describe('Login Account Use Case', () => {
-  let loginAccountUseCase: LoginAccountUseCase;
-  let accountRepository: Repository<Account>;
+describe('Login Person Use Case', () => {
+  let loginPersonUseCase: LoginPersonUseCase;
+  let personRepository: Repository<Person>;
   // eslint-disable-next-line @typescript-eslint/unbound-method
   const mockGenerateToken = JwtService.generateToken as jest.MockedFunction<
     typeof JwtService.generateToken
   >;
 
   beforeEach(async () => {
-    loginAccountUseCase = container.resolve(TOKENS.LoginAccountUseCase);
-    accountRepository = container.resolve(TOKENS.AccountRepository);
+    loginPersonUseCase = container.resolve(TOKENS.LoginPersonUseCase);
+    personRepository = container.resolve(TOKENS.PersonRepository);
 
-    await accountRepository.clear();
+    await personRepository.clear();
 
     mockGenerateToken.mockClear();
   });
 
   afterEach(async () => {
-    await accountRepository.clear();
+    await personRepository.clear();
   });
 
   describe('Success scenarios', () => {
     it('should login with valid CPF and password', async () => {
       const hashedPassword = await CryptoService.hashPassword('senha123');
 
-      const savedAccount = await accountRepository.save({
+      const savedPerson = await personRepository.save({
         name: 'João Silva',
         document: '12345678901',
         password: hashedPassword,
         isDeleted: false,
       });
 
-      const request: LoginAccountRequest = {
+      const request: LoginRequest = {
         document: '123.456.789-01',
         password: 'senha123',
       };
 
       mockGenerateToken.mockReturnValue('mock-jwt-token-cpf');
 
-      const result = await loginAccountUseCase.execute(request);
+      const result = await loginPersonUseCase.execute(request);
 
       expect(result).toBeDefined();
       expect(result.token).toBe('mock-jwt-token-cpf');
 
       expect(mockGenerateToken).toHaveBeenCalledWith({
-        accountId: savedAccount.id,
+        personId: savedPerson.id,
         document: '12345678901',
       });
     });
@@ -63,27 +63,27 @@ describe('Login Account Use Case', () => {
       const hashedPassword =
         await CryptoService.hashPassword('senhaEmpresa123');
 
-      const savedAccount = await accountRepository.save({
+      const savedPerson = await personRepository.save({
         name: 'Empresa LTDA',
         document: '12345678000195',
         password: hashedPassword,
         isDeleted: false,
       });
 
-      const request: LoginAccountRequest = {
+      const request: LoginRequest = {
         document: '12.345.678/0001-95',
         password: 'senhaEmpresa123',
       };
 
       mockGenerateToken.mockReturnValue('mock-jwt-token-cnpj');
 
-      const result = await loginAccountUseCase.execute(request);
+      const result = await loginPersonUseCase.execute(request);
 
       expect(result).toBeDefined();
       expect(result.token).toBe('mock-jwt-token-cnpj');
 
       expect(mockGenerateToken).toHaveBeenCalledWith({
-        accountId: savedAccount.id,
+        personId: savedPerson.id,
         document: '12345678000195',
       });
     });
@@ -91,41 +91,41 @@ describe('Login Account Use Case', () => {
     it('should login with document without formatting', async () => {
       const hashedPassword = await CryptoService.hashPassword('senha123');
 
-      const savedAccount = await accountRepository.save({
+      const savedPerson = await personRepository.save({
         name: 'Test User',
         document: '98765432109',
         password: hashedPassword,
         isDeleted: false,
       });
 
-      const request: LoginAccountRequest = {
+      const request: LoginRequest = {
         document: '98765432109',
         password: 'senha123',
       };
 
       mockGenerateToken.mockReturnValue('mock-jwt-token-clean');
 
-      const result = await loginAccountUseCase.execute(request);
+      const result = await loginPersonUseCase.execute(request);
 
       expect(result).toBeDefined();
       expect(result.token).toBe('mock-jwt-token-clean');
 
       expect(mockGenerateToken).toHaveBeenCalledWith({
-        accountId: savedAccount.id,
+        personId: savedPerson.id,
         document: '98765432109',
       });
     });
   });
 
   describe('Error scenarios', () => {
-    it('should throw error when account does not exist', async () => {
-      const request: LoginAccountRequest = {
+    it('should throw error when person does not exist', async () => {
+      const request: LoginRequest = {
         document: '123.456.789-01',
         password: 'senha123',
       };
 
-      await expect(loginAccountUseCase.execute(request)).rejects.toThrow(
-        new AppError('Account not found with informed document', 404, {
+      await expect(loginPersonUseCase.execute(request)).rejects.toThrow(
+        new AppError('Person not found with informed document', 404, {
           document: '12345678901',
         }),
       );
@@ -133,23 +133,23 @@ describe('Login Account Use Case', () => {
       expect(mockGenerateToken).not.toHaveBeenCalled();
     });
 
-    it('should throw error when account is deleted', async () => {
+    it('should throw error when person is deleted', async () => {
       const hashedPassword = await CryptoService.hashPassword('senha123');
 
-      await accountRepository.save({
+      await personRepository.save({
         name: 'Deleted User',
         document: '12345678901',
         password: hashedPassword,
         isDeleted: true,
       });
 
-      const request: LoginAccountRequest = {
+      const request: LoginRequest = {
         document: '123.456.789-01',
         password: 'senha123',
       };
 
-      await expect(loginAccountUseCase.execute(request)).rejects.toThrow(
-        new AppError('Account not found with informed document', 404, {
+      await expect(loginPersonUseCase.execute(request)).rejects.toThrow(
+        new AppError('Person not found with informed document', 404, {
           document: '12345678901',
         }),
       );
@@ -160,19 +160,19 @@ describe('Login Account Use Case', () => {
     it('should throw error when password is invalid', async () => {
       const hashedPassword = await CryptoService.hashPassword('senha123');
 
-      await accountRepository.save({
+      await personRepository.save({
         name: 'João Silva',
         document: '12345678901',
         password: hashedPassword,
         isDeleted: false,
       });
 
-      const request: LoginAccountRequest = {
+      const request: LoginRequest = {
         document: '123.456.789-01',
         password: 'senhaErrada',
       };
 
-      await expect(loginAccountUseCase.execute(request)).rejects.toThrow(
+      await expect(loginPersonUseCase.execute(request)).rejects.toThrow(
         new AppError('Invalid password', 401, {
           document: '12345678901',
         }),

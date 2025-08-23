@@ -3,7 +3,7 @@ import { config } from '../config/environment';
 import { AppError } from '../utils/errors';
 
 export interface JwtPayload {
-  accountId: string;
+  personId: string;
   document: string;
 }
 

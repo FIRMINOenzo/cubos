@@ -8,8 +8,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('accounts')
-export class Account extends BaseEntity {
+@Entity('people')
+export class Person extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

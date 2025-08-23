@@ -5,21 +5,21 @@
 import 'reflect-metadata';
 import { Repository } from 'typeorm';
 import { AppDataSource } from '../database/data-source';
-import { Account, ApiToken } from '../database/entities';
+import { ApiToken, Person } from '../database/entities';
 import { container } from 'tsyringe';
 
 export const TOKENS = {
-  AccountRepository: Symbol.for('AccountRepository'),
+  PersonRepository: Symbol.for('PersonRepository'),
   ApiTokenRepository: Symbol.for('ApiTokenRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
-  CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
-  LoginAccountUseCase: Symbol.for('LoginAccountUseCase'),
+  CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
+  LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
 } as const;
 
 export function setupContainer(): void {
-  container.register<Repository<Account>>(TOKENS.AccountRepository, {
-    useFactory: () => AppDataSource.getRepository(Account),
+  container.register<Repository<Person>>(TOKENS.PersonRepository, {
+    useFactory: () => AppDataSource.getRepository(Person),
   });
 
   container.register<Repository<ApiToken>>(TOKENS.ApiTokenRepository, {
@@ -38,14 +38,14 @@ export function setupContainer(): void {
   );
 
   container.registerSingleton(
-    TOKENS.CreateAccountUseCase,
-    require('../domains/account/use-cases/create-account.usecase')
-      .CreateAccountUseCase,
+    TOKENS.CreatePersonUseCase,
+    require('../domains/person/use-cases/create-person.usecase')
+      .CreatePersonUseCase,
   );
 
   container.registerSingleton(
-    TOKENS.LoginAccountUseCase,
-    require('../domains/account/use-cases/login-account.usecase')
-      .LoginAccountUseCase,
+    TOKENS.LoginPersonUseCase,
+    require('../domains/person/use-cases/login-person.usecase')
+      .LoginPersonUseCase,
   );
 }

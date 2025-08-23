@@ -1,26 +1,26 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import { Account, ApiToken } from '../../../database/entities';
+import { ApiToken, Person } from '../../../database/entities';
 import { Repository } from 'typeorm';
 import { AppError } from '../../../utils/errors/app.error';
-import { CreateAccountRequest } from '../dtos/create-account.request';
-import { CreateAccountUseCase } from './create-account.usecase';
+import { CreatePersonRequest } from '../dtos/create-person.request';
+import { CreatePersonUseCase } from './create-person.usecase';
 import { CryptoService } from '../../../services/crypto.service';
 import { TOKENS } from '../../../test/container-test-setup';
 import { mockedAxios } from '../../../test/jest-mocks';
 
-describe('Create Account Use Case', () => {
-  let createAccountUseCase: CreateAccountUseCase;
-  let accountRepository: Repository<Account>;
+describe('Create Person Use Case', () => {
+  let createPersonUseCase: CreatePersonUseCase;
+  let personRepository: Repository<Person>;
   let apiTokenRepository: Repository<ApiToken>;
   let mockPost: jest.MockedFunction<typeof mockedAxios.post>;
 
   beforeEach(async () => {
-    createAccountUseCase = container.resolve(TOKENS.CreateAccountUseCase);
-    accountRepository = container.resolve(TOKENS.AccountRepository);
+    createPersonUseCase = container.resolve(TOKENS.CreatePersonUseCase);
+    personRepository = container.resolve(TOKENS.PersonRepository);
     apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
 
-    await accountRepository.clear();
+    await personRepository.clear();
     await apiTokenRepository.clear();
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -28,13 +28,13 @@ describe('Create Account Use Case', () => {
   });
 
   afterEach(async () => {
-    await accountRepository.clear();
+    await personRepository.clear();
     await apiTokenRepository.clear();
   });
 
   describe('Success scenarios', () => {
-    it('should create account with valid CPF', async () => {
-      const request: CreateAccountRequest = {
+    it('should create person with valid CPF', async () => {
+      const request: CreatePersonRequest = {
         name: '  João Silva  ',
         document: '123.456.789-01',
         password: 'senha123',
@@ -78,7 +78,7 @@ describe('Create Account Use Case', () => {
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
 
-      const result = await createAccountUseCase.execute(request);
+      const result = await createPersonUseCase.execute(request);
 
       expect(result).toBeDefined();
       expect(result.name).toBe('João Silva');
@@ -87,19 +87,19 @@ describe('Create Account Use Case', () => {
       expect(result.createdAt).toBeInstanceOf(Date);
       expect(result.updatedAt).toBeInstanceOf(Date);
 
-      const savedAccount = await accountRepository.findOne({
+      const savedPerson = await personRepository.findOne({
         where: { id: result.id },
       });
 
-      expect(savedAccount).toBeDefined();
-      expect(savedAccount!.name).toBe('João Silva');
-      expect(savedAccount!.document).toBe('12345678901');
-      expect(savedAccount!.isDeleted).toBe(false);
-      expect(savedAccount!.password).not.toBe('senha123');
+      expect(savedPerson).toBeDefined();
+      expect(savedPerson!.name).toBe('João Silva');
+      expect(savedPerson!.document).toBe('12345678901');
+      expect(savedPerson!.isDeleted).toBe(false);
+      expect(savedPerson!.password).not.toBe('senha123');
 
       const isPasswordValid = await CryptoService.comparePassword(
         'senha123',
-        savedAccount!.password,
+        savedPerson!.password,
       );
       expect(isPasswordValid).toBe(true);
 
@@ -110,8 +110,8 @@ describe('Create Account Use Case', () => {
       );
     });
 
-    it('should create account with valid CNPJ', async () => {
-      const request: CreateAccountRequest = {
+    it('should create person with valid CNPJ', async () => {
+      const request: CreatePersonRequest = {
         name: 'Empresa LTDA',
         document: '12.345.678/0001-95',
         password: 'senhaEmpresa123',
@@ -155,25 +155,25 @@ describe('Create Account Use Case', () => {
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
 
-      const result = await createAccountUseCase.execute(request);
+      const result = await createPersonUseCase.execute(request);
 
       expect(result).toBeDefined();
       expect(result.name).toBe('Empresa LTDA');
       expect(result.document).toBe('12345678000195');
 
-      const savedAccount = await accountRepository.findOne({
+      const savedPerson = await personRepository.findOne({
         where: { id: result.id },
       });
 
-      expect(savedAccount).toBeDefined();
-      expect(savedAccount!.name).toBe('Empresa LTDA');
-      expect(savedAccount!.document).toBe('12345678000195');
-      expect(savedAccount!.isDeleted).toBe(false);
-      expect(savedAccount!.password).not.toBe('senhaEmpresa123');
+      expect(savedPerson).toBeDefined();
+      expect(savedPerson!.name).toBe('Empresa LTDA');
+      expect(savedPerson!.document).toBe('12345678000195');
+      expect(savedPerson!.isDeleted).toBe(false);
+      expect(savedPerson!.password).not.toBe('senhaEmpresa123');
 
       const isPasswordValid = await CryptoService.comparePassword(
         'senhaEmpresa123',
-        savedAccount!.password,
+        savedPerson!.password,
       );
       expect(isPasswordValid).toBe(true);
 
@@ -190,29 +190,29 @@ describe('Create Account Use Case', () => {
   });
 
   describe('Error scenarios', () => {
-    it('should throw error when account already exists', async () => {
-      await accountRepository.save({
+    it('should throw error when person already exists', async () => {
+      await personRepository.save({
         name: 'Conta Existente',
         document: '12345678901',
         password: 'hashedpassword',
         isDeleted: false,
       });
 
-      const request: CreateAccountRequest = {
+      const request: CreatePersonRequest = {
         name: 'Nova Conta',
         document: '123.456.789-01',
         password: 'password123',
       };
 
-      await expect(createAccountUseCase.execute(request)).rejects.toThrow(
-        new AppError('Account already exists'),
+      await expect(createPersonUseCase.execute(request)).rejects.toThrow(
+        new AppError('Person already exists'),
       );
 
       expect(mockPost).not.toHaveBeenCalled();
     });
 
     it('should throw error when document is invalid', async () => {
-      const request: CreateAccountRequest = {
+      const request: CreatePersonRequest = {
         name: 'Test User',
         document: '11111111111',
         password: 'password123',
@@ -256,19 +256,19 @@ describe('Create Account Use Case', () => {
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
 
-      await expect(createAccountUseCase.execute(request)).rejects.toThrow(
+      await expect(createPersonUseCase.execute(request)).rejects.toThrow(
         new AppError('Invalid document', 400),
       );
 
-      const accountCount = await accountRepository.count({
+      const personCount = await personRepository.count({
         where: { document: '11111111111' },
       });
 
-      expect(accountCount).toBe(0);
+      expect(personCount).toBe(0);
     });
 
     it('should throw error when ComplianceProvider fails', async () => {
-      const request: CreateAccountRequest = {
+      const request: CreatePersonRequest = {
         name: 'Test User',
         document: '12345678901',
         password: 'password123',
@@ -312,14 +312,14 @@ describe('Create Account Use Case', () => {
         .mockResolvedValueOnce(mockTokenResponse)
         .mockResolvedValueOnce(mockValidateResponse);
 
-      await expect(createAccountUseCase.execute(request)).rejects.toThrow(
+      await expect(createPersonUseCase.execute(request)).rejects.toThrow(
         new AppError('Invalid document', 400),
       );
 
-      const accountCount = await accountRepository.count({
+      const personCount = await personRepository.count({
         where: { document: '12345678901' },
       });
-      expect(accountCount).toBe(0);
+      expect(personCount).toBe(0);
     });
   });
 });

@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, MinLength } from 'class-validator';
 
-export class LoginAccountRequest {
+export class LoginRequest {
   @IsString()
   @IsNotEmpty()
   document: string;

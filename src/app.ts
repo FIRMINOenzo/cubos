@@ -26,7 +26,7 @@ export const createApp = (): Express => {
     });
   });
 
-  app.use('/api', apiRoutes);
+  app.use('/', apiRoutes);
 
   app.use(errorHandler);
 

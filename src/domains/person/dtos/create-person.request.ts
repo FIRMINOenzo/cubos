@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 
-export class CreateAccountRequest {
+export class CreatePersonRequest {
   @IsString()
   @IsNotEmpty({ message: 'Name is required' })
   name: string;

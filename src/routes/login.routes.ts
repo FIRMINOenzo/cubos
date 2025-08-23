@@ -1,22 +1,18 @@
 import { Router } from 'express';
 import { container } from 'tsyringe';
 import type { Router as ExpressRouter } from 'express';
-import { AccountController } from '../controllers/account.controller';
+import { PersonController } from '../controllers/person.controller';
 import { validationMiddleware } from '../middleware/validation.middleware';
-import { LoginAccountRequest } from '../domains/account/dtos';
+import { LoginRequest } from '../domains/person/dtos';
 
 const router: ExpressRouter = Router();
 
 router.post(
   '/',
   (req, res, next) =>
-    void validationMiddleware<LoginAccountRequest>(LoginAccountRequest)(
-      req,
-      res,
-      next,
-    ),
+    void validationMiddleware<LoginRequest>(LoginRequest)(req, res, next),
   (req, res, next) =>
-    void container.resolve(AccountController).loginAccount(req, res, next),
+    void container.resolve(PersonController).loginPerson(req, res, next),
 );
 
 export { router as loginRoutes };

@@ -1,8 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import { JwtService } from '../services';
 import { AppError } from '../utils/errors';
+import { container } from 'tsyringe';
+import { TOKENS } from '../config/container';
+import { Repository } from 'typeorm';
+import { Person } from 'src/database/entities';
 
-export const authMiddleware = (
+export const authMiddleware = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -21,6 +25,20 @@ export const authMiddleware = (
     }
 
     const decoded = JwtService.verifyToken(token);
+
+    const personRepository = container.resolve<Repository<Person>>(
+      TOKENS.PersonRepository,
+    );
+
+    const person = await personRepository.findOneBy({
+      id: decoded.personId,
+      isDeleted: false,
+    });
+
+    if (!person) {
+      throw new AppError('Person not found with informed token', 404);
+    }
+
     req.user = decoded;
 
     next();

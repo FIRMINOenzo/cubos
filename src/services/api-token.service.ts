@@ -1,15 +1,14 @@
-import { injectable } from 'tsyringe';
+import { inject, injectable } from 'tsyringe';
 import { ApiToken } from '../database/entities/ApiToken';
-import { AppDataSource } from '../database/data-source';
 import { Repository } from 'typeorm';
+import { TOKENS } from '../config/container';
 
 @injectable()
 export class ApiTokenService {
-  private readonly repository: Repository<ApiToken>;
-
-  constructor() {
-    this.repository = AppDataSource.getRepository(ApiToken);
-  }
+  constructor(
+    @inject(TOKENS.ApiTokenRepository)
+    private readonly repository: Repository<ApiToken>,
+  ) {}
 
   async getValidToken(
     provider: string,

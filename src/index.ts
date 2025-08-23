@@ -1,8 +1,11 @@
 import 'reflect-metadata';
+import { setupContainer } from './config/container';
 import { createApp } from './app';
 import { initializeDatabase, closeDatabase } from './database/data-source';
 import { config } from './config/environment';
 import { Logger } from './utils/logs/logger';
+
+setupContainer();
 
 async function startServer(): Promise<void> {
   try {
@@ -14,15 +17,15 @@ async function startServer(): Promise<void> {
       console.log(`🚀 Servidor rodando na porta ${config.port}`);
     });
 
-    const gracefulShutdown = async (signal: string) => {
+    const gracefulShutdown = (signal: string) => {
       console.log(
         `\n🛑 Recebido sinal ${signal}. Iniciando shutdown graceful...`,
       );
 
-      server.close(async () => {
+      server.close(() => {
         console.log('✅ Servidor HTTP fechado');
 
-        await closeDatabase();
+        void closeDatabase();
 
         console.log('✅ Shutdown completo. Até mais! 👋');
         process.exit(0);
@@ -36,10 +39,10 @@ async function startServer(): Promise<void> {
 
     process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
     process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-  } catch (error) {
+  } catch (error: unknown) {
     Logger.error('Erro ao inicializar o servidor:', { error });
     process.exit(1);
   }
 }
 
-startServer();
+void startServer();

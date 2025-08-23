@@ -1,15 +1,16 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-require-imports */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+
 import 'reflect-metadata';
-import { container } from 'tsyringe';
 import { Repository } from 'typeorm';
 import { AppDataSource } from '../database/data-source';
-import { Account } from '../database/entities';
-import { ComplianceProvider } from '../providers/compliance-api/compliance.provider';
-import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
-import { LoginAccountUseCase } from '../domains/account/use-cases/login-account.usecase';
-import { ApiTokenService } from '../services/api-token.service';
+import { Account, ApiToken } from '../database/entities';
+import { container } from 'tsyringe';
 
 export const TOKENS = {
   AccountRepository: Symbol.for('AccountRepository'),
+  ApiTokenRepository: Symbol.for('ApiTokenRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
@@ -21,23 +22,30 @@ export function setupContainer(): void {
     useFactory: () => AppDataSource.getRepository(Account),
   });
 
-  container.registerSingleton<ApiTokenService>(
+  container.register<Repository<ApiToken>>(TOKENS.ApiTokenRepository, {
+    useFactory: () => AppDataSource.getRepository(ApiToken),
+  });
+
+  container.registerSingleton(
     TOKENS.ApiTokenService,
-    ApiTokenService,
+    require('../services/api-token.service').ApiTokenService,
   );
 
-  container.registerSingleton<ComplianceProvider>(
+  container.registerSingleton(
     TOKENS.ComplianceProvider,
-    ComplianceProvider,
+    require('../providers/compliance-api/compliance.provider')
+      .ComplianceProvider,
   );
 
-  container.registerSingleton<CreateAccountUseCase>(
+  container.registerSingleton(
     TOKENS.CreateAccountUseCase,
-    CreateAccountUseCase,
+    require('../domains/account/use-cases/create-account.usecase')
+      .CreateAccountUseCase,
   );
 
-  container.registerSingleton<LoginAccountUseCase>(
+  container.registerSingleton(
     TOKENS.LoginAccountUseCase,
-    LoginAccountUseCase,
+    require('../domains/account/use-cases/login-account.usecase')
+      .LoginAccountUseCase,
   );
 }

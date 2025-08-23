@@ -35,7 +35,9 @@ export const clearDatabase = async (): Promise<void> => {
 
     for (const entity of entities) {
       const repository = testDataSource.getRepository(entity.name);
-      await repository.clear();
+      await repository.query(
+        `TRUNCATE TABLE tests."${entity.tableName}" RESTART IDENTITY CASCADE;`,
+      );
     }
   }
 };

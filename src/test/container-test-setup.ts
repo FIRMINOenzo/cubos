@@ -1,24 +1,31 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
 import { Repository } from 'typeorm';
-import { ApiToken, Person } from '../database/entities';
+import { Account, ApiToken, Person } from '../database/entities';
 import { ApiTokenService } from '../services/api-token.service';
 import { ComplianceProvider } from '../providers/compliance-api/compliance.provider';
 import { CreatePersonUseCase } from '../domains/person/use-cases/create-person.usecase';
 import { LoginPersonUseCase } from '../domains/person/use-cases/login-person.usecase';
+import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
 import { testDataSource } from './setup';
 
 export const TOKENS = {
+  AccountRepository: Symbol.for('AccountRepository'),
   PersonRepository: Symbol.for('PersonRepository'),
   ApiTokenRepository: Symbol.for('ApiTokenRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
   LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
+  CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
 } as const;
 
 export function setupTestContainer(): void {
   container.clearInstances();
+
+  container.register<Repository<Account>>(TOKENS.AccountRepository, {
+    useFactory: () => testDataSource.getRepository(Account),
+  });
 
   container.register<Repository<Person>>(TOKENS.PersonRepository, {
     useFactory: () => testDataSource.getRepository(Person),
@@ -46,6 +53,11 @@ export function setupTestContainer(): void {
   container.registerSingleton<LoginPersonUseCase>(
     TOKENS.LoginPersonUseCase,
     LoginPersonUseCase,
+  );
+
+  container.registerSingleton<CreateAccountUseCase>(
+    TOKENS.CreateAccountUseCase,
+    CreateAccountUseCase,
   );
 }
 

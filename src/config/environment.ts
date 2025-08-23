@@ -32,8 +32,8 @@ export const config = {
   },
 
   compliance: {
-    baseUrl: getEnvVar('COMPLIANCE_BASE_URL'),
-    email: getEnvVar('COMPLIANCE_EMAIL'),
-    password: getEnvVar('COMPLIANCE_PASSWORD'),
+    baseUrl: getEnvVar('COMPLIANCE_BASE_URL', 'http://localhost:3001'),
+    email: getEnvVar('COMPLIANCE_EMAIL', 'email@email.com'),
+    password: getEnvVar('COMPLIANCE_PASSWORD', 'password'),
   },
 } as const;

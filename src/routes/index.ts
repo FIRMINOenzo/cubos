@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { userRoutes } from './user.routes';
+import { accountRoutes } from './account.routes';
 import type { Router as ExpressRouter } from 'express';
 
 const router: ExpressRouter = Router();
@@ -13,10 +13,6 @@ router.get('/', (req, res) => {
   });
 });
 
-router.use('/users', userRoutes);
-
-// Adicione novas rotas aqui
-// router.use("/products", productRoutes);
-// router.use("/orders", orderRoutes);
+router.use('/accounts', accountRoutes);
 
 export { router as apiRoutes };

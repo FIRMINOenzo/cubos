@@ -1,14 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { JwtService, JwtPayload } from '../services';
+import { JwtService } from '../services';
 import { AppError } from '../utils/errors';
-
-declare global {
-  namespace Express {
-    interface Request {
-      user?: JwtPayload;
-    }
-  }
-}
 
 export const authMiddleware = (
   req: Request,
@@ -19,13 +11,13 @@ export const authMiddleware = (
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
-      throw new AppError('Token de acesso requerido', 401);
+      throw new AppError('Access token required', 401);
     }
 
-    const token = authHeader.split(' ')[1]; // Remove "Bearer " do início
+    const token = authHeader.split(' ')[1];
 
     if (!token) {
-      throw new AppError('Formato de token inválido', 401);
+      throw new AppError('Invalid token format', 401);
     }
 
     const decoded = JwtService.verifyToken(token);
@@ -36,7 +28,7 @@ export const authMiddleware = (
     if (error instanceof AppError) {
       next(error);
     } else {
-      next(new AppError('Token inválido', 401));
+      next(new AppError('Invalid token', 401));
     }
   }
 };

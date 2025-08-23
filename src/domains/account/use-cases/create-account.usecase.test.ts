@@ -1,39 +1,17 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import axios from 'axios';
 import { Account } from '../../../database/entities/Account';
 import { testDataSource } from '../../../test/setup';
 import { Repository } from 'typeorm';
 import { AppError } from '../../../utils/errors/app.error';
 import { CreateAccountRequest } from '../dtos/create-account.request';
 import { ApiToken } from '../../../database/entities/ApiToken';
-
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
-
-const mockGetRepository = jest.fn();
-
-jest.mock('../../../config/environment', () => ({
-  config: {
-    compliance: {
-      baseUrl: 'https://api.compliance.test',
-      email: 'test@example.com',
-      password: 'test-password',
-    },
-  },
-}));
-
-jest.mock('../../../database/data-source', () => ({
-  AppDataSource: {
-    getRepository: mockGetRepository,
-  },
-}));
-
 import { CreateAccountUseCase } from './create-account.usecase';
 import { ComplianceProvider } from '../../../providers/compliance-api/compliance.provider';
 import { ApiTokenService } from '../../../services/api-token.service';
 import { CryptoService } from '../../../services/crypto.service';
 import { TOKENS } from '../../../config/container';
+import { mockedAxios, mockGetRepository } from '../../../test/jest-mocks';
 
 describe('Create Account Use Case', () => {
   let createAccountUseCase: CreateAccountUseCase;
@@ -42,8 +20,6 @@ describe('Create Account Use Case', () => {
   let mockPost: jest.MockedFunction<typeof axios.post>;
 
   beforeEach(async () => {
-    container.clearInstances();
-
     accountRepository = testDataSource.getRepository(Account);
     apiTokenRepository = testDataSource.getRepository(ApiToken);
 
@@ -81,14 +57,9 @@ describe('Create Account Use Case', () => {
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
     mockPost = mockedAxios.post;
-
-    jest.clearAllMocks();
   });
 
   afterEach(async () => {
-    jest.clearAllMocks();
-    container.clearInstances();
-
     await accountRepository.clear();
     await apiTokenRepository.clear();
   });

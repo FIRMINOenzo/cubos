@@ -1,12 +1,21 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
+import * as jestMocks from './jest-mocks';
 
 beforeAll(() => {
   container.clearInstances();
-  jest.clearAllMocks();
+  jestMocks.clearAllMocksAndInstances();
 });
 
 afterAll(() => {
   container.clearInstances();
-  jest.clearAllMocks();
+  jestMocks.clearAllMocksAndInstances();
+});
+
+beforeEach(() => {
+  jestMocks.clearAllMocksAndInstances();
+});
+
+afterEach(() => {
+  container.clearInstances();
 });

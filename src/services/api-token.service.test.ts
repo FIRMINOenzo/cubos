@@ -1,17 +1,10 @@
 import { ApiToken } from '../database/entities/ApiToken';
 import { testDataSource } from '../test/setup';
 import { Repository } from 'typeorm';
-
-const mockGetRepository = jest.fn();
-jest.mock('../database/data-source', () => ({
-  AppDataSource: {
-    getRepository: mockGetRepository,
-  },
-}));
-
+import { mockGetRepository } from '../test/jest-mocks';
 import { ApiTokenService } from './api-token.service';
 
-describe('ApiTokenService - Testes Integrados', () => {
+describe('Api Token Service', () => {
   let apiTokenService: ApiTokenService;
   let apiTokenRepository: Repository<ApiToken>;
 
@@ -25,13 +18,6 @@ describe('ApiTokenService - Testes Integrados', () => {
     mockGetRepository.mockReturnValue(apiTokenRepository);
 
     apiTokenService = new ApiTokenService();
-  });
-
-  afterEach(async () => {
-    jest.clearAllMocks();
-
-    // Limpeza adicional após cada teste
-    await apiTokenRepository.clear();
   });
 
   describe('saveToken', () => {

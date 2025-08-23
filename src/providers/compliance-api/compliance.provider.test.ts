@@ -7,35 +7,7 @@ import { ComplianceProvider } from './compliance.provider';
 import { container } from 'tsyringe';
 import { TOKENS } from '../../config/container';
 import { AppError } from '../../utils/errors';
-
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
-
-jest.mock('../../config/environment', () => ({
-  config: {
-    compliance: {
-      baseUrl: 'https://api.compliance.test',
-      email: 'test@example.com',
-      password: 'test-password',
-    },
-  },
-}));
-
-jest.mock('../../config/container', () => ({
-  TOKENS: {
-    AccountRepository: Symbol.for('AccountRepository'),
-    ApiTokenService: Symbol.for('ApiTokenService'),
-    ComplianceProvider: Symbol.for('ComplianceProvider'),
-    CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
-  },
-}));
-
-const mockGetRepository = jest.fn();
-jest.mock('../../database/data-source', () => ({
-  AppDataSource: {
-    getRepository: () => mockGetRepository() as Repository<ApiToken>,
-  },
-}));
+import { mockedAxios, mockGetRepository } from '../../test/jest-mocks';
 
 describe('Compliance Provider', () => {
   let complianceProvider: ComplianceProvider;

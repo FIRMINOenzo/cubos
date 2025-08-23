@@ -253,7 +253,6 @@ describe('errorHandler', () => {
     it('should call next() when headers are already sent', () => {
       const error = new Error('Erro após headers enviados');
 
-      // Mock headersSent como true
       mockResponse.headersSent = true;
 
       errorHandler(
@@ -263,7 +262,6 @@ describe('errorHandler', () => {
         mockNext,
       );
 
-      // Deve chamar next() e não tentar responder
       expect(mockNext).toHaveBeenCalledWith(error);
       expect(mockStatus).not.toHaveBeenCalled();
       expect(mockJson).not.toHaveBeenCalled();

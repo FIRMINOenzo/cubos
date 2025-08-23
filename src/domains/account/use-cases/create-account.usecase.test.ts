@@ -1,59 +1,27 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import { Account } from '../../../database/entities/Account';
-import { testDataSource } from '../../../test/setup';
+import { Account, ApiToken } from '../../../database/entities';
 import { Repository } from 'typeorm';
 import { AppError } from '../../../utils/errors/app.error';
 import { CreateAccountRequest } from '../dtos/create-account.request';
-import { ApiToken } from '../../../database/entities/ApiToken';
 import { CreateAccountUseCase } from './create-account.usecase';
-import { ComplianceProvider } from '../../../providers/compliance-api/compliance.provider';
-import { ApiTokenService } from '../../../services/api-token.service';
 import { CryptoService } from '../../../services/crypto.service';
-import { TOKENS } from '../../../config/container';
-import { mockedAxios, mockGetRepository } from '../../../test/jest-mocks';
+import { TOKENS } from '../../../test/container-test-setup';
+import { mockedAxios } from '../../../test/jest-mocks';
 
 describe('Create Account Use Case', () => {
   let createAccountUseCase: CreateAccountUseCase;
   let accountRepository: Repository<Account>;
   let apiTokenRepository: Repository<ApiToken>;
-  let mockPost: jest.MockedFunction<typeof axios.post>;
+  let mockPost: jest.MockedFunction<typeof mockedAxios.post>;
 
   beforeEach(async () => {
-    accountRepository = testDataSource.getRepository(Account);
-    apiTokenRepository = testDataSource.getRepository(ApiToken);
+    createAccountUseCase = container.resolve(TOKENS.CreateAccountUseCase);
+    accountRepository = container.resolve(TOKENS.AccountRepository);
+    apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
 
     await accountRepository.clear();
     await apiTokenRepository.clear();
-
-    mockGetRepository.mockImplementation((entity) => {
-      if (entity === Account) {
-        return accountRepository;
-      }
-      if (entity === ApiToken) {
-        return apiTokenRepository;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      return testDataSource.getRepository(entity);
-    });
-
-    container.register<Repository<Account>>(TOKENS.AccountRepository, {
-      useValue: accountRepository,
-    });
-
-    container.register<ApiTokenService>(TOKENS.ApiTokenService, {
-      useClass: ApiTokenService,
-    });
-
-    container.register<ComplianceProvider>(TOKENS.ComplianceProvider, {
-      useClass: ComplianceProvider,
-    });
-
-    container.register<CreateAccountUseCase>(TOKENS.CreateAccountUseCase, {
-      useClass: CreateAccountUseCase,
-    });
-
-    createAccountUseCase = container.resolve(TOKENS.CreateAccountUseCase);
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
     mockPost = mockedAxios.post;

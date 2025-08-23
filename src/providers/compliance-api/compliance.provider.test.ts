@@ -1,13 +1,12 @@
 import axios from 'axios';
 import { ApiToken } from '../../database/entities/ApiToken';
-import { testDataSource } from '../../test/setup';
 import { Repository } from 'typeorm';
 import { ApiTokenService } from '../../services/api-token.service';
 import { ComplianceProvider } from './compliance.provider';
 import { container } from 'tsyringe';
-import { TOKENS } from '../../config/container';
+import { TOKENS } from '../../test/container-test-setup';
 import { AppError } from '../../utils/errors';
-import { mockedAxios, mockGetRepository } from '../../test/jest-mocks';
+import { mockedAxios } from '../../test/jest-mocks';
 
 describe('Compliance Provider', () => {
   let complianceProvider: ComplianceProvider;
@@ -16,24 +15,11 @@ describe('Compliance Provider', () => {
   let mockPost: jest.MockedFunction<typeof axios.post>;
 
   beforeEach(async () => {
-    apiTokenRepository = testDataSource.getRepository(ApiToken);
+    complianceProvider = container.resolve(TOKENS.ComplianceProvider);
+    apiTokenService = container.resolve(TOKENS.ApiTokenService);
+    apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
 
     await apiTokenRepository.clear();
-
-    mockGetRepository.mockReturnValue(apiTokenRepository);
-
-    container.clearInstances();
-
-    container.register<ApiTokenService>(TOKENS.ApiTokenService, {
-      useClass: ApiTokenService,
-    });
-
-    container.register<ComplianceProvider>(TOKENS.ComplianceProvider, {
-      useClass: ComplianceProvider,
-    });
-
-    apiTokenService = container.resolve(ApiTokenService);
-    complianceProvider = container.resolve(ComplianceProvider);
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
     mockPost = mockedAxios.post;
@@ -44,7 +30,6 @@ describe('Compliance Provider', () => {
   afterEach(async () => {
     jest.clearAllMocks();
     await apiTokenRepository.clear();
-    container.clearInstances();
   });
 
   describe('validateDocument', () => {

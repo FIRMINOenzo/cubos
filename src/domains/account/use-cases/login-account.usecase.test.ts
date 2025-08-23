@@ -1,15 +1,13 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
 import { Account } from '../../../database/entities/Account';
-import { testDataSource } from '../../../test/setup';
 import { Repository } from 'typeorm';
 import { AppError } from '../../../utils/errors/app.error';
 import { LoginAccountRequest } from '../dtos/login-account.request';
 import { LoginAccountUseCase } from './login-account.usecase';
 import { CryptoService } from '../../../services/crypto.service';
 import { JwtService } from '../../../services/jwt.service';
-import { TOKENS } from '../../../config/container';
-import { mockGetRepository } from '../../../test/jest-mocks';
+import { TOKENS } from '../../../test/container-test-setup';
 
 describe('Login Account Use Case', () => {
   let loginAccountUseCase: LoginAccountUseCase;
@@ -20,27 +18,10 @@ describe('Login Account Use Case', () => {
   >;
 
   beforeEach(async () => {
-    accountRepository = testDataSource.getRepository(Account);
+    loginAccountUseCase = container.resolve(TOKENS.LoginAccountUseCase);
+    accountRepository = container.resolve(TOKENS.AccountRepository);
 
     await accountRepository.clear();
-
-    mockGetRepository.mockImplementation((entity) => {
-      if (entity === Account) {
-        return accountRepository;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      return testDataSource.getRepository(entity);
-    });
-
-    container.register<Repository<Account>>(TOKENS.AccountRepository, {
-      useValue: accountRepository,
-    });
-
-    container.register<LoginAccountUseCase>(TOKENS.LoginAccountUseCase, {
-      useClass: LoginAccountUseCase,
-    });
-
-    loginAccountUseCase = container.resolve(TOKENS.LoginAccountUseCase);
 
     mockGenerateToken.mockClear();
   });

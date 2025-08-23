@@ -1,23 +1,18 @@
 import { ApiToken } from '../database/entities/ApiToken';
-import { testDataSource } from '../test/setup';
 import { Repository } from 'typeorm';
-import { mockGetRepository } from '../test/jest-mocks';
 import { ApiTokenService } from './api-token.service';
+import { container } from 'tsyringe';
+import { TOKENS } from '../test/container-test-setup';
 
 describe('Api Token Service', () => {
   let apiTokenService: ApiTokenService;
   let apiTokenRepository: Repository<ApiToken>;
 
   beforeEach(async () => {
-    apiTokenRepository = testDataSource.getRepository(ApiToken);
+    apiTokenService = container.resolve(TOKENS.ApiTokenService);
+    apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
 
     await apiTokenRepository.clear();
-
-    jest.clearAllMocks();
-
-    mockGetRepository.mockReturnValue(apiTokenRepository);
-
-    apiTokenService = new ApiTokenService();
   });
 
   describe('saveToken', () => {

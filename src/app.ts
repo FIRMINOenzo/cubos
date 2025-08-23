@@ -5,8 +5,11 @@ import type { Express, Request, Response } from 'express';
 import { config } from './config/environment';
 import { errorHandler } from './middleware/error.handler';
 import { apiRoutes } from './routes';
+import { setupContainer } from './config/container';
 
 export const createApp = (): Express => {
+  setupContainer();
+
   const app = express();
 
   app.use(

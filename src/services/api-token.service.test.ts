@@ -11,8 +11,6 @@ describe('Api Token Service', () => {
   beforeEach(async () => {
     apiTokenService = container.resolve(TOKENS.ApiTokenService);
     apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
-
-    await apiTokenRepository.clear();
   });
 
   describe('saveToken', () => {

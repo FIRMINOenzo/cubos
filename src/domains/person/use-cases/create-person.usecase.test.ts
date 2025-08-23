@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import { ApiToken, Person } from '../../../database/entities';
+import { Person } from '../../../database/entities';
 import { Repository } from 'typeorm';
 import { AppError } from '../../../utils/errors/app.error';
 import { CreatePersonRequest } from '../dtos/create-person.request';
@@ -8,44 +8,35 @@ import { CreatePersonUseCase } from './create-person.usecase';
 import { CryptoService } from '../../../services/crypto.service';
 import { TOKENS } from '../../../test/container-test-setup';
 import { mockedAxios } from '../../../test/jest-mocks';
+import { faker } from '@faker-js/faker';
 
 describe('Create Person Use Case', () => {
   let createPersonUseCase: CreatePersonUseCase;
   let personRepository: Repository<Person>;
-  let apiTokenRepository: Repository<ApiToken>;
   let mockPost: jest.MockedFunction<typeof mockedAxios.post>;
 
   beforeEach(async () => {
     createPersonUseCase = container.resolve(TOKENS.CreatePersonUseCase);
     personRepository = container.resolve(TOKENS.PersonRepository);
-    apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
-
-    await personRepository.clear();
-    await apiTokenRepository.clear();
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
     mockPost = mockedAxios.post;
   });
 
-  afterEach(async () => {
-    await personRepository.clear();
-    await apiTokenRepository.clear();
-  });
-
   describe('Success scenarios', () => {
     it('should create person with valid CPF', async () => {
       const request: CreatePersonRequest = {
-        name: '  João Silva  ',
-        document: '123.456.789-01',
-        password: 'senha123',
+        name: faker.person.fullName(),
+        document: faker.string.numeric(11),
+        password: faker.internet.password(),
       };
 
       const mockCodeResponse = {
         data: {
           success: true,
           data: {
-            userId: 'user-123',
-            authCode: 'auth-code-123',
+            userId: faker.string.uuid(),
+            authCode: faker.string.uuid(),
           },
         },
       };
@@ -54,9 +45,9 @@ describe('Create Person Use Case', () => {
         data: {
           success: true,
           data: {
-            idToken: 'id-token',
-            accessToken: 'access-token-123',
-            refreshToken: 'refresh-token-123',
+            idToken: faker.string.uuid(),
+            accessToken: faker.string.uuid(),
+            refreshToken: faker.string.uuid(),
           },
         },
       };
@@ -65,7 +56,7 @@ describe('Create Person Use Case', () => {
         data: {
           success: true,
           data: {
-            document: '12345678901',
+            document: request.document,
             status: 1,
             reason: null,
           },
@@ -81,8 +72,8 @@ describe('Create Person Use Case', () => {
       const result = await createPersonUseCase.execute(request);
 
       expect(result).toBeDefined();
-      expect(result.name).toBe('João Silva');
-      expect(result.document).toBe('12345678901');
+      expect(result.name).toBe(request.name);
+      expect(result.document).toBe(request.document);
       expect(result.id).toBeDefined();
       expect(result.createdAt).toBeInstanceOf(Date);
       expect(result.updatedAt).toBeInstanceOf(Date);
@@ -92,37 +83,41 @@ describe('Create Person Use Case', () => {
       });
 
       expect(savedPerson).toBeDefined();
-      expect(savedPerson!.name).toBe('João Silva');
-      expect(savedPerson!.document).toBe('12345678901');
+      expect(savedPerson!.name).toBe(request.name);
+      expect(savedPerson!.document).toBe(request.document);
       expect(savedPerson!.isDeleted).toBe(false);
-      expect(savedPerson!.password).not.toBe('senha123');
+      expect(savedPerson!.password).not.toBe(request.password);
 
       const isPasswordValid = await CryptoService.comparePassword(
-        'senha123',
+        request.password,
         savedPerson!.password,
       );
       expect(isPasswordValid).toBe(true);
 
       expect(mockPost).toHaveBeenCalledWith(
         'https://api.compliance.test/cpf/validate',
-        { document: '12345678901' },
-        { headers: { Authorization: 'Bearer access-token-123' } },
+        { document: request.document },
+        {
+          headers: {
+            Authorization: `Bearer ${mockTokenResponse.data.data.accessToken}`,
+          },
+        },
       );
     });
 
     it('should create person with valid CNPJ', async () => {
       const request: CreatePersonRequest = {
-        name: 'Empresa LTDA',
-        document: '12.345.678/0001-95',
-        password: 'senhaEmpresa123',
+        name: faker.company.name(),
+        document: faker.string.numeric(14),
+        password: faker.internet.password(),
       };
 
       const mockCodeResponse = {
         data: {
           success: true,
           data: {
-            userId: 'user-123',
-            authCode: 'auth-code-123',
+            userId: faker.string.uuid(),
+            authCode: faker.string.uuid(),
           },
         },
       };
@@ -131,9 +126,9 @@ describe('Create Person Use Case', () => {
         data: {
           success: true,
           data: {
-            idToken: 'id-token',
-            accessToken: 'access-token-123',
-            refreshToken: 'refresh-token-123',
+            idToken: faker.string.uuid(),
+            accessToken: faker.string.uuid(),
+            refreshToken: faker.string.uuid(),
           },
         },
       };
@@ -142,7 +137,7 @@ describe('Create Person Use Case', () => {
         data: {
           success: true,
           data: {
-            document: '12345678000195',
+            document: request.document,
             status: 1,
             reason: null,
           },
@@ -158,31 +153,31 @@ describe('Create Person Use Case', () => {
       const result = await createPersonUseCase.execute(request);
 
       expect(result).toBeDefined();
-      expect(result.name).toBe('Empresa LTDA');
-      expect(result.document).toBe('12345678000195');
+      expect(result.name).toBe(request.name);
+      expect(result.document).toBe(request.document);
 
       const savedPerson = await personRepository.findOne({
         where: { id: result.id },
       });
 
       expect(savedPerson).toBeDefined();
-      expect(savedPerson!.name).toBe('Empresa LTDA');
-      expect(savedPerson!.document).toBe('12345678000195');
+      expect(savedPerson!.name).toBe(request.name);
+      expect(savedPerson!.document).toBe(request.document);
       expect(savedPerson!.isDeleted).toBe(false);
-      expect(savedPerson!.password).not.toBe('senhaEmpresa123');
+      expect(savedPerson!.password).not.toBe(request.password);
 
       const isPasswordValid = await CryptoService.comparePassword(
-        'senhaEmpresa123',
+        request.password,
         savedPerson!.password,
       );
       expect(isPasswordValid).toBe(true);
 
       expect(mockPost).toHaveBeenCalledWith(
         'https://api.compliance.test/cnpj/validate',
-        { document: '12345678000195' },
+        { document: request.document },
         {
           headers: {
-            Authorization: 'Bearer access-token-123',
+            Authorization: `Bearer ${mockTokenResponse.data.data.accessToken}`,
           },
         },
       );
@@ -191,17 +186,19 @@ describe('Create Person Use Case', () => {
 
   describe('Error scenarios', () => {
     it('should throw error when person already exists', async () => {
+      const document = faker.string.numeric(11);
+
       await personRepository.save({
-        name: 'Conta Existente',
-        document: '12345678901',
-        password: 'hashedpassword',
+        name: faker.person.fullName(),
+        document,
+        password: await CryptoService.hashPassword(faker.internet.password()),
         isDeleted: false,
       });
 
       const request: CreatePersonRequest = {
-        name: 'Nova Conta',
-        document: '123.456.789-01',
-        password: 'password123',
+        name: faker.person.fullName(),
+        document,
+        password: faker.internet.password(),
       };
 
       await expect(createPersonUseCase.execute(request)).rejects.toThrow(
@@ -213,17 +210,17 @@ describe('Create Person Use Case', () => {
 
     it('should throw error when document is invalid', async () => {
       const request: CreatePersonRequest = {
-        name: 'Test User',
-        document: '11111111111',
-        password: 'password123',
+        name: faker.person.fullName(),
+        document: 'invalid-document',
+        password: faker.internet.password(),
       };
 
       const mockCodeResponse = {
         data: {
           success: true,
           data: {
-            userId: 'user-123',
-            authCode: 'auth-code-123',
+            userId: faker.string.uuid(),
+            authCode: faker.string.uuid(),
           },
         },
       };
@@ -232,9 +229,9 @@ describe('Create Person Use Case', () => {
         data: {
           success: true,
           data: {
-            idToken: 'id-token',
-            accessToken: 'access-token-123',
-            refreshToken: 'refresh-token-123',
+            idToken: faker.string.uuid(),
+            accessToken: faker.string.uuid(),
+            refreshToken: faker.string.uuid(),
           },
         },
       };
@@ -243,7 +240,7 @@ describe('Create Person Use Case', () => {
         data: {
           success: true,
           data: {
-            document: '11111111111',
+            document: request.document,
             status: 2,
             reason: 'Invalid document',
           },
@@ -261,7 +258,7 @@ describe('Create Person Use Case', () => {
       );
 
       const personCount = await personRepository.count({
-        where: { document: '11111111111' },
+        where: { document: request.document },
       });
 
       expect(personCount).toBe(0);
@@ -269,17 +266,17 @@ describe('Create Person Use Case', () => {
 
     it('should throw error when ComplianceProvider fails', async () => {
       const request: CreatePersonRequest = {
-        name: 'Test User',
-        document: '12345678901',
-        password: 'password123',
+        name: faker.person.fullName(),
+        document: faker.string.numeric(11),
+        password: faker.internet.password(),
       };
 
       const mockCodeResponse = {
         data: {
           success: true,
           data: {
-            userId: 'user-123',
-            authCode: 'auth-code-123',
+            userId: faker.string.uuid(),
+            authCode: faker.string.uuid(),
           },
         },
       };
@@ -288,9 +285,9 @@ describe('Create Person Use Case', () => {
         data: {
           success: true,
           data: {
-            idToken: 'id-token',
-            accessToken: 'access-token-123',
-            refreshToken: 'refresh-token-123',
+            idToken: faker.string.uuid(),
+            accessToken: faker.string.uuid(),
+            refreshToken: faker.string.uuid(),
           },
         },
       };
@@ -299,7 +296,7 @@ describe('Create Person Use Case', () => {
         data: {
           success: false,
           data: {
-            document: '12345678901',
+            document: request.document,
             status: 0,
             reason: 'Service unavailable',
           },
@@ -317,7 +314,7 @@ describe('Create Person Use Case', () => {
       );
 
       const personCount = await personRepository.count({
-        where: { document: '12345678901' },
+        where: { document: request.document },
       });
       expect(personCount).toBe(0);
     });

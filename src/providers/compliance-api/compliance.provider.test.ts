@@ -7,6 +7,7 @@ import { container } from 'tsyringe';
 import { TOKENS } from '../../test/container-test-setup';
 import { AppError } from '../../utils/errors';
 import { mockedAxios } from '../../test/jest-mocks';
+import { faker } from '@faker-js/faker';
 
 describe('Compliance Provider', () => {
   let complianceProvider: ComplianceProvider;
@@ -19,21 +20,12 @@ describe('Compliance Provider', () => {
     apiTokenService = container.resolve(TOKENS.ApiTokenService);
     apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
 
-    await apiTokenRepository.clear();
-
     // eslint-disable-next-line @typescript-eslint/unbound-method
     mockPost = mockedAxios.post;
-
-    jest.clearAllMocks();
-  });
-
-  afterEach(async () => {
-    jest.clearAllMocks();
-    await apiTokenRepository.clear();
   });
 
   describe('validateDocument', () => {
-    const mockValidateRequest = { document: '12345678901' };
+    const mockValidateRequest = { document: faker.string.numeric(11) };
     const documentType = 'cpf';
 
     describe('with valid token saved', () => {
@@ -43,7 +35,7 @@ describe('Compliance Provider', () => {
           data: {
             success: true,
             data: {
-              document: '12345678901',
+              document: mockValidateRequest.document,
               status: 1,
               reason: null,
             },
@@ -79,12 +71,12 @@ describe('Compliance Provider', () => {
 
       it('should validate CNPJ document successfully', async () => {
         const accessToken = 'valid-access-token';
-        const cnpjRequest = { document: '12345678000195' };
+        const cnpjRequest = { document: faker.string.numeric(14) };
         const mockValidateResponse = {
           data: {
             success: true,
             data: {
-              document: '12345678000195',
+              document: cnpjRequest.document,
               status: 1,
               reason: null,
             },
@@ -142,7 +134,7 @@ describe('Compliance Provider', () => {
           data: {
             success: true,
             data: {
-              document: '12345678901',
+              document: mockValidateRequest.document,
               status: 1,
               reason: null,
             },
@@ -220,7 +212,7 @@ describe('Compliance Provider', () => {
           data: {
             success: true,
             data: {
-              document: '12345678901',
+              document: mockValidateRequest.document,
               status: 1,
               reason: null,
             },
@@ -310,7 +302,7 @@ describe('Compliance Provider', () => {
           data: {
             success: true,
             data: {
-              document: '12345678901',
+              document: mockValidateRequest.document,
               status: 1,
               reason: null,
             },
@@ -353,7 +345,7 @@ describe('Compliance Provider', () => {
           data: {
             success: false,
             data: {
-              document: '12345678901',
+              document: mockValidateRequest.document,
               status: 0,
               reason: 'Invalid document',
             },
@@ -584,7 +576,7 @@ describe('Compliance Provider', () => {
           data: {
             success: true,
             data: {
-              document: '12345678901',
+              document: mockValidateRequest.document,
               status: 1,
               reason: null,
             },

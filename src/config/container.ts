@@ -5,6 +5,7 @@ import { AppDataSource } from '../database/data-source';
 import { Account } from '../database/entities';
 import { ComplianceProvider } from '../providers/compliance-api/compliance.provider';
 import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
+import { LoginAccountUseCase } from '../domains/account/use-cases/login-account.usecase';
 import { ApiTokenService } from '../services/api-token.service';
 
 export const TOKENS = {
@@ -12,6 +13,7 @@ export const TOKENS = {
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
+  LoginAccountUseCase: Symbol.for('LoginAccountUseCase'),
 } as const;
 
 export function setupContainer(): void {
@@ -32,5 +34,10 @@ export function setupContainer(): void {
   container.registerSingleton<CreateAccountUseCase>(
     TOKENS.CreateAccountUseCase,
     CreateAccountUseCase,
+  );
+
+  container.registerSingleton<LoginAccountUseCase>(
+    TOKENS.LoginAccountUseCase,
+    LoginAccountUseCase,
   );
 }

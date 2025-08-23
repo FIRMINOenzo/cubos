@@ -1,7 +1,9 @@
+import { injectable } from 'tsyringe';
 import { ApiToken } from '../database/entities/ApiToken';
 import { AppDataSource } from '../database/data-source';
 import { Repository } from 'typeorm';
 
+@injectable()
 export class ApiTokenService {
   private readonly repository: Repository<ApiToken>;
 

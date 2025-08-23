@@ -15,16 +15,23 @@ describe('ApiTokenService - Testes Integrados', () => {
   let apiTokenService: ApiTokenService;
   let apiTokenRepository: Repository<ApiToken>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     apiTokenRepository = testDataSource.getRepository(ApiToken);
+
+    await apiTokenRepository.clear();
+
+    jest.clearAllMocks();
 
     mockGetRepository.mockReturnValue(apiTokenRepository);
 
     apiTokenService = new ApiTokenService();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.clearAllMocks();
+
+    // Limpeza adicional após cada teste
+    await apiTokenRepository.clear();
   });
 
   describe('saveToken', () => {
@@ -77,7 +84,8 @@ describe('ApiTokenService - Testes Integrados', () => {
         where: { id: firstToken.id },
       });
 
-      expect(updatedFirstToken?.isActive).toBe(false);
+      expect(updatedFirstToken).not.toBeNull();
+      expect(updatedFirstToken!.isActive).toBe(false);
       expect(secondToken.isActive).toBe(true);
     });
 
@@ -345,7 +353,7 @@ describe('ApiTokenService - Testes Integrados', () => {
         new Date(Date.now() + 3600000),
       );
 
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 50));
 
       await apiTokenService.saveToken(
         provider,

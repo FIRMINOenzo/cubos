@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/unbound-method */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Request, Response, NextFunction } from 'express';
 import { errorHandler } from './error.handler';
 import { AppError } from '../utils/errors';
@@ -8,17 +10,6 @@ jest.mock('../utils/logs/logger', () => ({
     error: jest.fn(),
   },
 }));
-
-const mockDate = '2025-01-01T10:00:00.000Z';
-
-beforeAll(() => {
-  jest.useFakeTimers();
-  jest.setSystemTime(new Date(mockDate));
-});
-
-afterAll(() => {
-  jest.useRealTimers();
-});
 
 describe('errorHandler', () => {
   let mockRequest: Partial<Request>;
@@ -51,7 +42,7 @@ describe('errorHandler', () => {
   });
 
   describe('when receives an AppError instance', () => {
-    it('should use the AppError statusCode and return the same instance', () => {
+    it('should use the AppError statusCode and return formatted response', () => {
       const customError = new AppError('Erro personalizado', 422, {
         field: 'email',
         value: 'invalid',
@@ -65,7 +56,11 @@ describe('errorHandler', () => {
       );
 
       expect(mockStatus).toHaveBeenCalledWith(422);
-      expect(mockJson).toHaveBeenCalledWith(customError);
+      expect(mockJson).toHaveBeenCalledWith({
+        message: 'Erro personalizado',
+        statusCode: 422,
+        timestamp: expect.any(String),
+      });
     });
 
     it('should log the error correctly', () => {
@@ -79,19 +74,19 @@ describe('errorHandler', () => {
         mockNext,
       );
 
-      expect(Logger.error).toHaveBeenCalledWith('🚨 Erro capturado:', {
+      expect(Logger.error).toHaveBeenCalledWith('Error captured', {
         message: 'Erro de validação',
         statusCode: 400,
         stack: 'Error stack trace',
         url: '/test-endpoint',
         method: 'POST',
-        timestamp: '2025-01-01T10:00:00.000Z',
+        timestamp: expect.any(String),
       });
     });
   });
 
   describe('when receives a standard Error', () => {
-    it('should create a new AppError with statusCode 500', () => {
+    it('should return formatted response with statusCode 500', () => {
       const standardError = new Error('Erro padrão do sistema');
 
       errorHandler(
@@ -102,16 +97,10 @@ describe('errorHandler', () => {
       );
 
       expect(mockResponse.status).toHaveBeenCalledWith(500);
-
-      const calledWith = mockJson.mock.calls[0][0];
-      expect(calledWith).toBeInstanceOf(AppError);
-      expect(calledWith.success).toBe(false);
-      expect(calledWith.statusCode).toBe(500);
-      expect(calledWith.message).toBe('Erro padrão do sistema');
-      expect(calledWith.error).toEqual({
+      expect(mockJson).toHaveBeenCalledWith({
         message: 'Erro padrão do sistema',
         statusCode: 500,
-        timestamp: '2025-01-01T10:00:00.000Z',
+        timestamp: expect.any(String),
       });
     });
 
@@ -126,8 +115,11 @@ describe('errorHandler', () => {
         mockNext,
       );
 
-      const calledWith = mockJson.mock.calls[0][0];
-      expect(calledWith.error.message).toBe('Erro interno do servidor');
+      expect(mockJson).toHaveBeenCalledWith({
+        message: 'Internal server error',
+        statusCode: 500,
+        timestamp: expect.any(String),
+      });
     });
 
     it('should log the standard error correctly', () => {
@@ -141,13 +133,13 @@ describe('errorHandler', () => {
         mockNext,
       );
 
-      expect(Logger.error).toHaveBeenCalledWith('🚨 Erro capturado:', {
+      expect(Logger.error).toHaveBeenCalledWith('Error captured', {
         message: 'Sistema indisponível',
         statusCode: 500,
         stack: 'Error: Sistema indisponível\n    at test.js:1:1',
         url: '/test-endpoint',
         method: 'POST',
-        timestamp: '2025-01-01T10:00:00.000Z',
+        timestamp: expect.any(String),
       });
     });
   });
@@ -166,7 +158,7 @@ describe('errorHandler', () => {
       );
 
       expect(Logger.error).toHaveBeenCalledWith(
-        '🚨 Erro capturado:',
+        'Error captured',
         expect.objectContaining({
           url: '/api/users/123',
           method: 'DELETE',
@@ -186,7 +178,7 @@ describe('errorHandler', () => {
       );
 
       expect(Logger.error).toHaveBeenCalledWith(
-        '🚨 Erro capturado:',
+        'Error captured',
         expect.objectContaining({
           url: undefined,
           method: undefined,
@@ -209,7 +201,7 @@ describe('errorHandler', () => {
       );
 
       expect(Logger.error).toHaveBeenCalledWith(
-        '🚨 Erro capturado:',
+        'Error captured',
         expect.objectContaining({
           stack: undefined,
         }),
@@ -230,14 +222,14 @@ describe('errorHandler', () => {
 
       expect(mockStatus).toHaveBeenCalledWith(401);
       expect(Logger.error).toHaveBeenCalledWith(
-        '🚨 Erro capturado:',
+        'Error captured',
         expect.objectContaining({
           statusCode: 401,
         }),
       );
     });
 
-    it('should keep the original AppError structure intact', () => {
+    it('should return formatted response from AppError', () => {
       const originalError = new AppError('Erro original', 403, {
         permission: 'admin',
         resource: 'users',
@@ -250,14 +242,31 @@ describe('errorHandler', () => {
         mockNext,
       );
 
-      const responseCall = mockJson.mock.calls[0][0];
-      expect(responseCall).toBe(originalError);
-      expect(responseCall.success).toBe(false);
-      expect(responseCall.statusCode).toBe(403);
-      expect(responseCall.error).toEqual({
-        permission: 'admin',
-        resource: 'users',
+      expect(mockStatus).toHaveBeenCalledWith(403);
+      expect(mockJson).toHaveBeenCalledWith({
+        message: 'Erro original',
+        statusCode: 403,
+        timestamp: expect.any(String),
       });
+    });
+
+    it('should call next() when headers are already sent', () => {
+      const error = new Error('Erro após headers enviados');
+
+      // Mock headersSent como true
+      mockResponse.headersSent = true;
+
+      errorHandler(
+        error,
+        mockRequest as Request,
+        mockResponse as Response,
+        mockNext,
+      );
+
+      // Deve chamar next() e não tentar responder
+      expect(mockNext).toHaveBeenCalledWith(error);
+      expect(mockStatus).not.toHaveBeenCalled();
+      expect(mockJson).not.toHaveBeenCalled();
     });
   });
 });

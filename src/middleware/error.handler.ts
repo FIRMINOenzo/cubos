@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { Logger } from 'src/utils/logs/logger';
-import { AppError } from 'src/utils/errors';
+import { Logger } from '../utils/logs/logger';
+import { AppError } from '../utils/errors';
 
 export const errorHandler = (
   err: Error,
@@ -8,18 +8,19 @@ export const errorHandler = (
   res: Response,
   next: NextFunction,
 ): void => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
   const statusCode = err instanceof AppError ? err.statusCode : 500;
 
-  const error =
-    err instanceof AppError
-      ? err
-      : new AppError(err.message, statusCode, {
-          message: err.message || 'Erro interno do servidor',
-          statusCode,
-          timestamp: new Date().toISOString(),
-        });
+  const errorResponse = {
+    message: err.message || 'Internal server error',
+    statusCode,
+    timestamp: new Date().toISOString(),
+  };
 
-  Logger.error('🚨 Erro capturado:', {
+  Logger.error('Error captured', {
     message: err.message,
     statusCode,
     stack: err.stack,
@@ -28,5 +29,5 @@ export const errorHandler = (
     timestamp: new Date().toISOString(),
   });
 
-  res.status(error.statusCode).json(error);
+  res.status(statusCode).json(errorResponse);
 };

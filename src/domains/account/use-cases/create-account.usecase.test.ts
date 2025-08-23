@@ -39,18 +39,14 @@ describe('Create Account Use Case', () => {
   let createAccountUseCase: CreateAccountUseCase;
   let accountRepository: Repository<Account>;
   let apiTokenRepository: Repository<ApiToken>;
-  let complianceProvider: ComplianceProvider;
-  let apiTokenService: ApiTokenService;
   let mockPost: jest.MockedFunction<typeof axios.post>;
 
   beforeEach(async () => {
-    // Limpar o container antes de cada teste
     container.clearInstances();
 
     accountRepository = testDataSource.getRepository(Account);
     apiTokenRepository = testDataSource.getRepository(ApiToken);
 
-    // Limpeza completa do banco
     await accountRepository.clear();
     await apiTokenRepository.clear();
 
@@ -65,7 +61,6 @@ describe('Create Account Use Case', () => {
       return testDataSource.getRepository(entity);
     });
 
-    // Registrar dependências no container para testes
     container.register<Repository<Account>>(TOKENS.AccountRepository, {
       useValue: accountRepository,
     });
@@ -82,9 +77,6 @@ describe('Create Account Use Case', () => {
       useClass: CreateAccountUseCase,
     });
 
-    // Resolver as instâncias através do container
-    apiTokenService = container.resolve(TOKENS.ApiTokenService);
-    complianceProvider = container.resolve(TOKENS.ComplianceProvider);
     createAccountUseCase = container.resolve(TOKENS.CreateAccountUseCase);
 
     // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -97,7 +89,6 @@ describe('Create Account Use Case', () => {
     jest.clearAllMocks();
     container.clearInstances();
 
-    // Limpeza adicional do banco no final
     await accountRepository.clear();
     await apiTokenRepository.clear();
   });

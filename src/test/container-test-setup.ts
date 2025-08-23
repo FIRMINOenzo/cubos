@@ -9,6 +9,7 @@ import { LoginPersonUseCase } from '../domains/person/use-cases/login-person.use
 import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
 import { ListAccountsUseCase } from '../domains/account/use-cases/list-accounts.usecase';
 import { CreateCardUseCase } from '../domains/account/use-cases/create-card.usecase';
+import { ListAccountCardsUseCase } from '../domains/account/use-cases/list-account-cards.usecase';
 import { testDataSource } from './setup';
 
 export const TOKENS = {
@@ -23,6 +24,7 @@ export const TOKENS = {
   CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
   ListAccountsUseCase: Symbol.for('ListAccountsUseCase'),
   CreateCardUseCase: Symbol.for('CreateCardUseCase'),
+  ListAccountCardsUseCase: Symbol.for('ListAccountCardsUseCase'),
 } as const;
 
 export function setupTestContainer(): void {
@@ -77,6 +79,11 @@ export function setupTestContainer(): void {
   container.registerSingleton<CreateCardUseCase>(
     TOKENS.CreateCardUseCase,
     CreateCardUseCase,
+  );
+
+  container.registerSingleton<ListAccountCardsUseCase>(
+    TOKENS.ListAccountCardsUseCase,
+    ListAccountCardsUseCase,
   );
 }
 

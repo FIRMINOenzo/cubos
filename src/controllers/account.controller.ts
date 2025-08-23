@@ -3,6 +3,7 @@ import { injectable, inject } from 'tsyringe';
 import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
 import { ListAccountsUseCase } from '../domains/account/use-cases/list-accounts.usecase';
 import { CreateCardUseCase } from '../domains/account/use-cases/create-card.usecase';
+import { ListAccountCardsUseCase } from '../domains/account/use-cases/list-account-cards.usecase';
 import {
   CreateAccountRequest,
   AccountResponse,
@@ -19,6 +20,8 @@ export class AccountController {
     private readonly listAccountsUseCase: ListAccountsUseCase,
     @inject(TOKENS.CreateCardUseCase)
     private readonly createCardUseCase: CreateCardUseCase,
+    @inject(TOKENS.ListAccountCardsUseCase)
+    private readonly listAccountCardsUseCase: ListAccountCardsUseCase,
   ) {}
 
   createAccount = async (
@@ -72,6 +75,25 @@ export class AccountController {
       });
 
       res.status(201).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  listAccountCards = async (
+    req: Request,
+    res: Response<CardResponse[]>,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const { accountId } = req.params;
+
+      const result = await this.listAccountCardsUseCase.execute({
+        accountId,
+        jwtPayload: req.user!,
+      });
+
+      res.status(200).json(result);
     } catch (error) {
       next(error);
     }

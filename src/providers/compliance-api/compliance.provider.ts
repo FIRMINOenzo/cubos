@@ -1,4 +1,5 @@
-import axios from 'axios';
+import { injectable, inject } from 'tsyringe';
+import axios, { isAxiosError } from 'axios';
 import {
   AuthCodeRequest,
   AuthCodeResponse,
@@ -11,7 +12,10 @@ import {
 } from './dtos';
 import { ApiTokenService } from '../../services/api-token.service';
 import { config } from '../../config/environment';
+import { TOKENS } from '../../config/container';
+import { AppError } from '../../utils/errors';
 
+@injectable()
 export class ComplianceProvider {
   private readonly BASE_URL = config.compliance.baseUrl;
   private readonly EMAIL = config.compliance.email;
@@ -20,7 +24,7 @@ export class ComplianceProvider {
 
   private readonly tokenService: ApiTokenService;
 
-  constructor(tokenService: ApiTokenService) {
+  constructor(@inject(TOKENS.ApiTokenService) tokenService: ApiTokenService) {
     this.tokenService = tokenService;
   }
 
@@ -128,7 +132,7 @@ export class ComplianceProvider {
         const refreshResponse = await this.refreshToken({ refreshToken });
         return refreshResponse.data.accessToken;
       } catch {
-        console.warn('Failed to refresh token, will authenticate from scratch');
+        // ignore
       }
     }
 
@@ -155,26 +159,79 @@ export class ComplianceProvider {
     request: DocumentValidateRequest;
     documentType: 'cpf' | 'cnpj';
   }): Promise<DocumentValidateResponse> {
-    const token = await this.getValidAccessToken();
+    try {
+      const token = await this.getValidAccessToken();
 
-    const response = await axios.post<DocumentValidateResponse>(
-      `${this.BASE_URL}/${documentType}/validate`,
-      request,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
+      const response = await axios.post<DocumentValidateResponse>(
+        `${this.BASE_URL}/${documentType}/validate`,
+        request,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      },
-    );
+      );
 
-    if (!response.data.success) {
-      throw new Error('Failed to validate document');
+      if (!response.data.success) {
+        throw new AppError('Invalid document', 400, {
+          document: request.document,
+          documentType,
+          serviceResponse: response.data,
+        });
+      }
+
+      if (response.data.data.status !== 1) {
+        throw new AppError('Invalid document', 400, {
+          document: request.document,
+          documentType,
+          validationStatus: response.data.data.status,
+        });
+      }
+
+      return response.data;
+    } catch (error: any) {
+      if (isAxiosError(error)) {
+        if (error.response?.status === 400) {
+          throw new AppError('Invalid document', 400, {
+            document: request.document,
+            documentType,
+          });
+        }
+
+        if (error.response?.status === 404) {
+          throw new AppError('Validation service unavailable', 503);
+        }
+
+        if (error.response?.status === 401) {
+          throw new AppError('Invalid token', 401);
+        }
+
+        throw new AppError(
+          'Error validating document',
+          error.response?.status || 500,
+          {
+            originalError: error.message,
+            document: request.document,
+          },
+        );
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
+        throw new AppError('Validation service unavailable', 503, {
+          service: 'compliance',
+          document: request.document,
+        });
+      }
+
+      if (error instanceof AppError) {
+        throw error;
+      }
+
+      throw new AppError((error as Error).message, 500, {
+        originalError: (error as Error).message,
+        document: request.document,
+      });
     }
-
-    if (response.data.data.status !== 1) {
-      throw new Error('Document is not valid');
-    }
-
-    return response.data;
   }
 }

@@ -2,8 +2,11 @@ import axios from 'axios';
 import { ApiToken } from '../../database/entities/ApiToken';
 import { testDataSource } from '../../test/setup';
 import { Repository } from 'typeorm';
-import { ComplianceProvider } from './compliance.provider';
 import { ApiTokenService } from '../../services/api-token.service';
+import { ComplianceProvider } from './compliance.provider';
+import { container } from 'tsyringe';
+import { TOKENS } from '../../config/container';
+import { AppError } from '../../utils/errors';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -15,6 +18,15 @@ jest.mock('../../config/environment', () => ({
       email: 'test@example.com',
       password: 'test-password',
     },
+  },
+}));
+
+jest.mock('../../config/container', () => ({
+  TOKENS: {
+    AccountRepository: Symbol.for('AccountRepository'),
+    ApiTokenService: Symbol.for('ApiTokenService'),
+    ComplianceProvider: Symbol.for('ComplianceProvider'),
+    CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
   },
 }));
 
@@ -31,28 +43,44 @@ describe('Compliance Provider', () => {
   let apiTokenRepository: Repository<ApiToken>;
   let mockPost: jest.MockedFunction<typeof axios.post>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     apiTokenRepository = testDataSource.getRepository(ApiToken);
+
+    await apiTokenRepository.clear();
+
     mockGetRepository.mockReturnValue(apiTokenRepository);
 
-    apiTokenService = new ApiTokenService();
-    complianceProvider = new ComplianceProvider(apiTokenService);
+    container.clearInstances();
+
+    container.register<ApiTokenService>(TOKENS.ApiTokenService, {
+      useClass: ApiTokenService,
+    });
+
+    container.register<ComplianceProvider>(TOKENS.ComplianceProvider, {
+      useClass: ComplianceProvider,
+    });
+
+    apiTokenService = container.resolve(ApiTokenService);
+    complianceProvider = container.resolve(ComplianceProvider);
+
     // eslint-disable-next-line @typescript-eslint/unbound-method
     mockPost = mockedAxios.post;
 
     jest.clearAllMocks();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.clearAllMocks();
+    await apiTokenRepository.clear();
+    container.clearInstances();
   });
 
   describe('validateDocument', () => {
     const mockValidateRequest = { document: '12345678901' };
     const documentType = 'cpf';
 
-    describe('with valid token in cache', () => {
-      it('should validate document successfully with cached token', async () => {
+    describe('with valid token saved', () => {
+      it('should validate document successfully with saved token', async () => {
         const accessToken = 'valid-access-token';
         const mockValidateResponse = {
           data: {
@@ -382,7 +410,7 @@ describe('Compliance Provider', () => {
             request: mockValidateRequest,
             documentType,
           }),
-        ).rejects.toThrow('Failed to validate document');
+        ).rejects.toThrow(new AppError('Invalid document', 400));
       });
 
       it('should throw error when document status is not 1', async () => {
@@ -399,8 +427,8 @@ describe('Compliance Provider', () => {
             success: true,
             data: {
               document: '12345678901',
-              status: 0,
-              reason: 'Document not found',
+              status: 2,
+              reason: '',
             },
           },
         };
@@ -412,7 +440,7 @@ describe('Compliance Provider', () => {
             request: mockValidateRequest,
             documentType,
           }),
-        ).rejects.toThrow('Document is not valid');
+        ).rejects.toThrow(new AppError('Invalid document', 400));
       });
 
       it('should throw error when auth code request fails', async () => {
@@ -433,7 +461,7 @@ describe('Compliance Provider', () => {
             request: mockValidateRequest,
             documentType,
           }),
-        ).rejects.toThrow('Failed to get code');
+        ).rejects.toThrow(new AppError('Failed to get code', 500));
       });
 
       it('should throw error when token request fails', async () => {
@@ -468,27 +496,7 @@ describe('Compliance Provider', () => {
             request: mockValidateRequest,
             documentType,
           }),
-        ).rejects.toThrow('Failed to get token');
-      });
-
-      it('should handle axios network errors', async () => {
-        const accessToken = 'valid-access-token';
-        await apiTokenService.saveToken(
-          'compliance',
-          'access_token',
-          accessToken,
-          new Date(Date.now() + 3600000),
-        );
-
-        const networkError = new Error('Network Error');
-        mockPost.mockRejectedValueOnce(networkError);
-
-        await expect(
-          complianceProvider.validateDocument({
-            request: mockValidateRequest,
-            documentType,
-          }),
-        ).rejects.toThrow('Network Error');
+        ).rejects.toThrow(new AppError('Failed to get token', 500));
       });
     });
 

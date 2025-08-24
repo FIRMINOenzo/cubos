@@ -3,6 +3,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToOne,
@@ -30,6 +31,7 @@ export class Transaction extends BaseEntity {
   @Column({ type: 'varchar', nullable: false })
   type: TransactionType;
 
+  @Index()
   @Column({ type: 'uuid', nullable: false })
   accountId: string;
 

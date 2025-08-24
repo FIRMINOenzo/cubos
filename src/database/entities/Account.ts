@@ -12,6 +12,7 @@ import {
 import { Person } from './Person';
 
 @Entity('accounts')
+@Index('IDX_account_person_deleted', ['personId', 'isDeleted'])
 export class Account extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

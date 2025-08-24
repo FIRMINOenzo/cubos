@@ -3,6 +3,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -11,6 +12,7 @@ import {
 import { Account } from './Account';
 
 @Entity('cards')
+@Index('IDX_card_account_deleted', ['accountId', 'isDeleted'])
 export class Card extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

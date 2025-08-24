@@ -15,14 +15,14 @@ const router: ExpressRouter = Router();
 
 router.get(
   '/',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void container.resolve(AccountController).listAccounts(req, res, next),
 );
 
 router.post(
   '/',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void validationMiddleware<CreateAccountRequest>(CreateAccountRequest)(
       req,
@@ -35,14 +35,14 @@ router.post(
 
 router.get(
   '/:accountId/cards',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void container.resolve(AccountController).listAccountCards(req, res, next),
 );
 
 router.post(
   '/:accountId/cards',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void validationMiddleware<CreateCardRequest>(CreateCardRequest)(
       req,
@@ -55,7 +55,7 @@ router.post(
 
 router.get(
   '/:accountId/transactions',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void container
       .resolve(AccountController)
@@ -64,14 +64,14 @@ router.get(
 
 router.get(
   '/:accountId/balance',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void container.resolve(AccountController).getAccountBalance(req, res, next),
 );
 
 router.post(
   '/:accountId/transactions',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void validationMiddleware<CreateTransactionRequest>(
       CreateTransactionRequest,
@@ -82,7 +82,7 @@ router.post(
 
 router.post(
   '/:accountId/transactions/internal',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void validationMiddleware<CreateInternalTransferRequest>(
       CreateInternalTransferRequest,
@@ -95,7 +95,7 @@ router.post(
 
 router.post(
   '/:accountId/transactions/:transactionId/revert',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void container.resolve(AccountController).revertTransaction(req, res, next),
 );

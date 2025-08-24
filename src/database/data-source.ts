@@ -20,8 +20,7 @@ export const initializeDatabase = async (): Promise<void> => {
   try {
     await AppDataSource.initialize();
     console.log('✅ Conexão com o banco de dados estabelecida com sucesso!');
-  } catch (error) {
-    console.log(error);
+  } catch (error: unknown) {
     Logger.error('Erro ao conectar com o banco de dados:', { error });
     process.exit(1);
   }

@@ -8,7 +8,7 @@ const router: ExpressRouter = Router();
 
 router.get(
   '/',
-  authMiddleware,
+  (req, res, next) => void authMiddleware(req, res, next),
   (req, res, next) =>
     void container.resolve(CardController).listAllCards(req, res, next),
 );

@@ -1,7 +1,7 @@
 import { injectable, inject } from 'tsyringe';
 import { UseCase } from '../../../utils/use-cases';
 import { CreateInternalTransferRequest, TransactionResponse } from '../dtos';
-import { Repository, DataSource } from 'typeorm';
+import { DataSource } from 'typeorm';
 import {
   Account,
   Transaction,

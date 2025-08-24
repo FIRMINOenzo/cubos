@@ -8,7 +8,7 @@ describe('Api Token Service', () => {
   let apiTokenService: ApiTokenService;
   let apiTokenRepository: Repository<ApiToken>;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     apiTokenService = container.resolve(TOKENS.ApiTokenService);
     apiTokenRepository = container.resolve(TOKENS.ApiTokenRepository);
   });

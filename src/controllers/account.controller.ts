@@ -9,7 +9,13 @@ import { CreateInternalTransferUseCase } from '../domains/account/use-cases/crea
 import { ListAccountTransactionsUseCase } from '../domains/account/use-cases/list-account-transactions.usecase';
 import { GetAccountBalanceUseCase } from '../domains/account/use-cases/get-account-balance.usecase';
 import { RevertTransactionUseCase } from '../domains/account/use-cases/revert-transaction.usecase';
-import { ListTransactionsRequest } from '../domains/account/dtos';
+import {
+  CreateAccountRequest,
+  CreateCardRequest,
+  CreateInternalTransferRequest,
+  CreateTransactionRequest,
+  ListTransactionsRequest,
+} from '../domains/account/dtos';
 import { TransactionType } from '../database/entities';
 import { TOKENS } from '../config/container';
 
@@ -37,7 +43,7 @@ export class AccountController {
   ) {}
 
   createAccount = async (
-    req: Request,
+    req: Request<object, object, CreateAccountRequest>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
@@ -72,7 +78,7 @@ export class AccountController {
   };
 
   createCard = async (
-    req: Request,
+    req: Request<{ accountId: string }, object, CreateCardRequest>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
@@ -93,7 +99,7 @@ export class AccountController {
   };
 
   listAccountCards = async (
-    req: Request,
+    req: Request<{ accountId: string }>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
@@ -112,7 +118,7 @@ export class AccountController {
   };
 
   createTransaction = async (
-    req: Request,
+    req: Request<{ accountId: string }, object, CreateTransactionRequest>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
@@ -133,7 +139,7 @@ export class AccountController {
   };
 
   createInternalTransfer = async (
-    req: Request,
+    req: Request<{ accountId: string }, object, CreateInternalTransferRequest>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
@@ -154,7 +160,7 @@ export class AccountController {
   };
 
   listAccountTransactions = async (
-    req: Request,
+    req: Request<{ accountId: string }, object, ListTransactionsRequest>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
@@ -182,7 +188,7 @@ export class AccountController {
   };
 
   getAccountBalance = async (
-    req: Request,
+    req: Request<{ accountId: string }>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {
@@ -201,7 +207,7 @@ export class AccountController {
   };
 
   revertTransaction = async (
-    req: Request,
+    req: Request<{ accountId: string; transactionId: string }>,
     res: Response,
     next: NextFunction,
   ): Promise<void> => {

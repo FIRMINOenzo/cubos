@@ -8,6 +8,7 @@ import { CreateTransactionUseCase } from '../domains/account/use-cases/create-tr
 import { CreateInternalTransferUseCase } from '../domains/account/use-cases/create-internal-transfer.usecase';
 import { ListAccountTransactionsUseCase } from '../domains/account/use-cases/list-account-transactions.usecase';
 import { GetAccountBalanceUseCase } from '../domains/account/use-cases/get-account-balance.usecase';
+import { RevertTransactionUseCase } from '../domains/account/use-cases/revert-transaction.usecase';
 import { ListTransactionsRequest } from '../domains/account/dtos';
 import { TransactionType } from '../database/entities';
 import { TOKENS } from '../config/container';
@@ -31,6 +32,8 @@ export class AccountController {
     private readonly listAccountTransactionsUseCase: ListAccountTransactionsUseCase,
     @inject(TOKENS.GetAccountBalanceUseCase)
     private readonly getAccountBalanceUseCase: GetAccountBalanceUseCase,
+    @inject(TOKENS.RevertTransactionUseCase)
+    private readonly revertTransactionUseCase: RevertTransactionUseCase,
   ) {}
 
   createAccount = async (
@@ -188,6 +191,26 @@ export class AccountController {
 
       const result = await this.getAccountBalanceUseCase.execute({
         accountId,
+        jwtPayload: req.user!,
+      });
+
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  revertTransaction = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const { accountId, transactionId } = req.params;
+
+      const result = await this.revertTransactionUseCase.execute({
+        accountId,
+        transactionId,
         jwtPayload: req.user!,
       });
 

@@ -93,4 +93,11 @@ router.post(
       .createInternalTransfer(req, res, next),
 );
 
+router.post(
+  '/:accountId/transactions/:transactionId/revert',
+  authMiddleware,
+  (req, res, next) =>
+    void container.resolve(AccountController).revertTransaction(req, res, next),
+);
+
 export { router as accountRoutes };

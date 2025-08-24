@@ -7,3 +7,5 @@ export * from './paginated-cards.response';
 export * from './create-transaction.request';
 export * from './transaction.response';
 export * from './create-internal-transfer.request';
+export * from './list-transactions.request';
+export * from './paginated-transactions.response';

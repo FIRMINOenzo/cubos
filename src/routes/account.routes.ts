@@ -53,6 +53,15 @@ router.post(
     void container.resolve(AccountController).createCard(req, res, next),
 );
 
+router.get(
+  '/:accountId/transactions',
+  authMiddleware,
+  (req, res, next) =>
+    void container
+      .resolve(AccountController)
+      .listAccountTransactions(req, res, next),
+);
+
 router.post(
   '/:accountId/transactions',
   authMiddleware,

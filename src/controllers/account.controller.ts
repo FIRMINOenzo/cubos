@@ -6,6 +6,9 @@ import { CreateCardUseCase } from '../domains/account/use-cases/create-card.usec
 import { ListAccountCardsUseCase } from '../domains/account/use-cases/list-account-cards.usecase';
 import { CreateTransactionUseCase } from '../domains/account/use-cases/create-transaction.usecase';
 import { CreateInternalTransferUseCase } from '../domains/account/use-cases/create-internal-transfer.usecase';
+import { ListAccountTransactionsUseCase } from '../domains/account/use-cases/list-account-transactions.usecase';
+import { ListTransactionsRequest } from '../domains/account/dtos';
+import { TransactionType } from '../database/entities';
 import { TOKENS } from '../config/container';
 
 @injectable()
@@ -23,6 +26,8 @@ export class AccountController {
     private readonly createTransactionUseCase: CreateTransactionUseCase,
     @inject(TOKENS.CreateInternalTransferUseCase)
     private readonly createInternalTransferUseCase: CreateInternalTransferUseCase,
+    @inject(TOKENS.ListAccountTransactionsUseCase)
+    private readonly listAccountTransactionsUseCase: ListAccountTransactionsUseCase,
   ) {}
 
   createAccount = async (
@@ -137,6 +142,34 @@ export class AccountController {
       });
 
       res.status(201).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  listAccountTransactions = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const { accountId } = req.params;
+      const request = new ListTransactionsRequest();
+      request.itemsPerPage = req.query.itemsPerPage
+        ? parseInt(req.query.itemsPerPage as string, 10)
+        : 10;
+      request.currentPage = req.query.currentPage
+        ? parseInt(req.query.currentPage as string, 10)
+        : 1;
+      request.type = req.query.type as TransactionType | undefined;
+
+      const result = await this.listAccountTransactionsUseCase.execute({
+        request,
+        accountId,
+        jwtPayload: req.user!,
+      });
+
+      res.status(200).json(result);
     } catch (error) {
       next(error);
     }

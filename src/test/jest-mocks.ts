@@ -13,7 +13,7 @@ jest.mock('../config/environment', () => ({
     },
     jwt: {
       secret: 'test-secret',
-      expiresIn: '1h',
+      expiresIn: '3600000',
     },
     database: {
       host: 'localhost',

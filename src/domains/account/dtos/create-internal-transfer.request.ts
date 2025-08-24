@@ -1,5 +1,5 @@
 import { IsNumber, IsString, IsNotEmpty, IsUUID } from 'class-validator';
-import { IsNonZero } from './validators/is-non-zero.validator';
+import { IsNonZero } from '../../../utils/validators/is-non-zero.validator';
 
 export class CreateInternalTransferRequest {
   @IsString()

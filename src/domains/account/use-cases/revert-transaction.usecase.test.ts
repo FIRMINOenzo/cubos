@@ -77,7 +77,7 @@ describe('Revert Transaction Use Case', () => {
       const creditTransaction = await createTransactionUseCase.execute({
         request: createTransactionRequest,
         accountId: account.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       const initialBalance = (await accountRepository.findOneBy({
@@ -87,7 +87,7 @@ describe('Revert Transaction Use Case', () => {
       const result = await revertTransactionUseCase.execute({
         accountId: account.id,
         transactionId: creditTransaction.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       const updatedAccount = await accountRepository.findOneBy({
@@ -117,7 +117,7 @@ describe('Revert Transaction Use Case', () => {
       const creditTransaction = await createTransactionUseCase.execute({
         request: createTransactionRequest,
         accountId: account.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       await accountRepository.update(account.id, { balance: 10000 });
@@ -126,7 +126,7 @@ describe('Revert Transaction Use Case', () => {
         revertTransactionUseCase.execute({
           accountId: account.id,
           transactionId: creditTransaction.id,
-          jwtPayload: { personId: person.id },
+          jwtPayload: { personId: person.id, document: person.document },
         }),
       ).rejects.toThrow(new AppError('Insufficient balance for revert', 400));
     });
@@ -141,7 +141,7 @@ describe('Revert Transaction Use Case', () => {
       const debitTransaction = await createTransactionUseCase.execute({
         request: createTransactionRequest,
         accountId: account.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       const initialBalance = (await accountRepository.findOneBy({
@@ -151,7 +151,7 @@ describe('Revert Transaction Use Case', () => {
       const result = await revertTransactionUseCase.execute({
         accountId: account.id,
         transactionId: debitTransaction.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       const updatedAccount = await accountRepository.findOneBy({
@@ -184,7 +184,7 @@ describe('Revert Transaction Use Case', () => {
       const transferTransaction = await createInternalTransferUseCase.execute({
         request: createInternalTransferRequest,
         accountId: account.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       const initialSenderBalance = (await accountRepository.findOneBy({
@@ -197,7 +197,7 @@ describe('Revert Transaction Use Case', () => {
       const result = await revertTransactionUseCase.execute({
         accountId: account.id,
         transactionId: transferTransaction.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       const updatedSenderAccount = await accountRepository.findOneBy({
@@ -225,7 +225,7 @@ describe('Revert Transaction Use Case', () => {
       const transferTransaction = await createInternalTransferUseCase.execute({
         request: createInternalTransferRequest,
         accountId: account.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       await accountRepository.update(receiverAccount.id, { balance: 10000 });
@@ -234,7 +234,7 @@ describe('Revert Transaction Use Case', () => {
         revertTransactionUseCase.execute({
           accountId: account.id,
           transactionId: transferTransaction.id,
-          jwtPayload: { personId: person.id },
+          jwtPayload: { personId: person.id, document: person.document },
         }),
       ).rejects.toThrow(
         new AppError('Insufficient balance in linked account for revert', 400),
@@ -250,7 +250,7 @@ describe('Revert Transaction Use Case', () => {
         revertTransactionUseCase.execute({
           accountId: fakeAccountId,
           transactionId: faker.string.uuid(),
-          jwtPayload: { personId: person.id },
+          jwtPayload: { personId: person.id, document: person.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });
@@ -262,7 +262,7 @@ describe('Revert Transaction Use Case', () => {
         revertTransactionUseCase.execute({
           accountId: account.id,
           transactionId: fakeTransactionId,
-          jwtPayload: { personId: person.id },
+          jwtPayload: { personId: person.id, document: person.document },
         }),
       ).rejects.toThrow(new AppError('Transaction not found', 404));
     });
@@ -275,20 +275,20 @@ describe('Revert Transaction Use Case', () => {
       const transaction = await createTransactionUseCase.execute({
         request: createTransactionRequest,
         accountId: account.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       await revertTransactionUseCase.execute({
         accountId: account.id,
         transactionId: transaction.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       await expect(
         revertTransactionUseCase.execute({
           accountId: account.id,
           transactionId: transaction.id,
-          jwtPayload: { personId: person.id },
+          jwtPayload: { personId: person.id, document: person.document },
         }),
       ).rejects.toThrow(new AppError('Transaction already reverted', 400));
     });
@@ -315,7 +315,7 @@ describe('Revert Transaction Use Case', () => {
         revertTransactionUseCase.execute({
           accountId: anotherAccount.id,
           transactionId: faker.string.uuid(),
-          jwtPayload: { personId: person.id },
+          jwtPayload: { personId: person.id, document: person.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });
@@ -328,14 +328,14 @@ describe('Revert Transaction Use Case', () => {
       const transaction = await createTransactionUseCase.execute({
         request: createTransactionRequest,
         accountId: account.id,
-        jwtPayload: { personId: person.id },
+        jwtPayload: { personId: person.id, document: person.document },
       });
 
       await expect(
         revertTransactionUseCase.execute({
           accountId: receiverAccount.id,
           transactionId: transaction.id,
-          jwtPayload: { personId: person.id },
+          jwtPayload: { personId: person.id, document: person.document },
         }),
       ).rejects.toThrow(new AppError('Transaction not found', 404));
     });

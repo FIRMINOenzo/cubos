@@ -63,7 +63,7 @@ describe('Get Account Balance Use Case', () => {
     it('should return account balance converted from centavos to reais', async () => {
       const result = await getAccountBalanceUseCase.execute({
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.balance).toBe(750.0);
@@ -72,7 +72,7 @@ describe('Get Account Balance Use Case', () => {
     it('should return correct balance for different account', async () => {
       const result = await getAccountBalanceUseCase.execute({
         accountId: account2.id,
-        jwtPayload: { personId: person2.id },
+        jwtPayload: { personId: person2.id, document: person2.document },
       });
 
       expect(result.balance).toBe(1250.5);
@@ -89,7 +89,7 @@ describe('Get Account Balance Use Case', () => {
 
       const result = await getAccountBalanceUseCase.execute({
         accountId: account.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.balance).toBe(0.0);
@@ -106,7 +106,7 @@ describe('Get Account Balance Use Case', () => {
 
       const result = await getAccountBalanceUseCase.execute({
         accountId: account.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.balance).toBe(-500.0);
@@ -123,7 +123,7 @@ describe('Get Account Balance Use Case', () => {
 
       const result = await getAccountBalanceUseCase.execute({
         accountId: account.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.balance).toBe(9999999.99);
@@ -135,7 +135,7 @@ describe('Get Account Balance Use Case', () => {
       await expect(
         getAccountBalanceUseCase.execute({
           accountId: faker.string.uuid(),
-          jwtPayload: { personId: person1.id },
+          jwtPayload: { personId: person1.id, document: person1.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });
@@ -144,7 +144,7 @@ describe('Get Account Balance Use Case', () => {
       await expect(
         getAccountBalanceUseCase.execute({
           accountId: account1.id,
-          jwtPayload: { personId: person2.id },
+          jwtPayload: { personId: person2.id, document: person2.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });
@@ -155,7 +155,7 @@ describe('Get Account Balance Use Case', () => {
       await expect(
         getAccountBalanceUseCase.execute({
           accountId: account1.id,
-          jwtPayload: { personId: person1.id },
+          jwtPayload: { personId: person1.id, document: person1.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });
@@ -164,7 +164,7 @@ describe('Get Account Balance Use Case', () => {
       await expect(
         getAccountBalanceUseCase.execute({
           accountId: account2.id,
-          jwtPayload: { personId: person1.id },
+          jwtPayload: { personId: person1.id, document: person1.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });

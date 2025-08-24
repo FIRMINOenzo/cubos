@@ -91,7 +91,7 @@ describe('List Account Transactions Use Case', () => {
       const result = await listAccountTransactionsUseCase.execute({
         request,
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.transactions).toHaveLength(2);
@@ -119,7 +119,7 @@ describe('List Account Transactions Use Case', () => {
       const result = await listAccountTransactionsUseCase.execute({
         request,
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.transactions).toHaveLength(5);
@@ -158,7 +158,7 @@ describe('List Account Transactions Use Case', () => {
       const result = await listAccountTransactionsUseCase.execute({
         request,
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.transactions).toHaveLength(2);
@@ -196,7 +196,7 @@ describe('List Account Transactions Use Case', () => {
       const result = await listAccountTransactionsUseCase.execute({
         request,
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.transactions).toHaveLength(2);
@@ -212,7 +212,7 @@ describe('List Account Transactions Use Case', () => {
       const result = await listAccountTransactionsUseCase.execute({
         request,
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.transactions).toHaveLength(0);
@@ -245,7 +245,7 @@ describe('List Account Transactions Use Case', () => {
       const result = await listAccountTransactionsUseCase.execute({
         request,
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.transactions).toHaveLength(2);
@@ -276,7 +276,7 @@ describe('List Account Transactions Use Case', () => {
       const result = await listAccountTransactionsUseCase.execute({
         request,
         accountId: account1.id,
-        jwtPayload: { personId: person1.id },
+        jwtPayload: { personId: person1.id, document: person1.document },
       });
 
       expect(result.transactions).toHaveLength(1);
@@ -295,7 +295,7 @@ describe('List Account Transactions Use Case', () => {
         listAccountTransactionsUseCase.execute({
           request,
           accountId: faker.string.uuid(),
-          jwtPayload: { personId: person1.id },
+          jwtPayload: { personId: person1.id, document: person1.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });
@@ -310,7 +310,7 @@ describe('List Account Transactions Use Case', () => {
         listAccountTransactionsUseCase.execute({
           request,
           accountId: account1.id,
-          jwtPayload: { personId: person2.id },
+          jwtPayload: { personId: person2.id, document: person2.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });
@@ -327,7 +327,7 @@ describe('List Account Transactions Use Case', () => {
         listAccountTransactionsUseCase.execute({
           request,
           accountId: account1.id,
-          jwtPayload: { personId: person1.id },
+          jwtPayload: { personId: person1.id, document: person1.document },
         }),
       ).rejects.toThrow(new AppError('Account not found', 404));
     });

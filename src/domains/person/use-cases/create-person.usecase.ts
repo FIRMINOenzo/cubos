@@ -7,6 +7,7 @@ import { AppError } from '../../../utils/errors';
 import { CryptoService } from '../../../services';
 import { ComplianceProvider } from '../../../providers/compliance-api/compliance.provider';
 import { TOKENS } from '../../../config/container';
+import { DOCUMENT_LENGTH } from '../../../utils/constants/document.constants';
 
 @injectable()
 export class CreatePersonUseCase
@@ -35,7 +36,7 @@ export class CreatePersonUseCase
 
     await this.complianceProvider.validateDocument({
       request: { document: cleanDocument },
-      documentType: cleanDocument.length === 11 ? 'cpf' : 'cnpj',
+      documentType: cleanDocument.length === DOCUMENT_LENGTH.CPF ? 'cpf' : 'cnpj',
     });
 
     const hashedPassword = await CryptoService.hashPassword(input.password);

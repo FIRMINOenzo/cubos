@@ -23,29 +23,9 @@ import { ListAccountTransactionsUseCase } from '../domains/account/use-cases/lis
 import { GetAccountBalanceUseCase } from '../domains/account/use-cases/get-account-balance.usecase';
 import { RevertTransactionUseCase } from '../domains/account/use-cases/revert-transaction.usecase';
 import { testDataSource } from './setup';
+import { TOKENS } from '../config/tokens';
 
-export const TOKENS = {
-  DataSource: Symbol.for('DataSource'),
-  AccountRepository: Symbol.for('AccountRepository'),
-  PersonRepository: Symbol.for('PersonRepository'),
-  ApiTokenRepository: Symbol.for('ApiTokenRepository'),
-  CardRepository: Symbol.for('CardRepository'),
-  TransactionRepository: Symbol.for('TransactionRepository'),
-  ApiTokenService: Symbol.for('ApiTokenService'),
-  ComplianceProvider: Symbol.for('ComplianceProvider'),
-  CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
-  LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
-  CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
-  ListAccountsUseCase: Symbol.for('ListAccountsUseCase'),
-  CreateCardUseCase: Symbol.for('CreateCardUseCase'),
-  ListAccountCardsUseCase: Symbol.for('ListAccountCardsUseCase'),
-  ListAllCardsUseCase: Symbol.for('ListAllCardsUseCase'),
-  CreateTransactionUseCase: Symbol.for('CreateTransactionUseCase'),
-  CreateInternalTransferUseCase: Symbol.for('CreateInternalTransferUseCase'),
-  ListAccountTransactionsUseCase: Symbol.for('ListAccountTransactionsUseCase'),
-  GetAccountBalanceUseCase: Symbol.for('GetAccountBalanceUseCase'),
-  RevertTransactionUseCase: Symbol.for('RevertTransactionUseCase'),
-} as const;
+export { TOKENS };
 
 export function setupTestContainer(): void {
   container.clearInstances();

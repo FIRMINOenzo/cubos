@@ -13,29 +13,9 @@ import {
   Transaction,
 } from '../database/entities';
 import { container } from 'tsyringe';
+import { TOKENS } from './tokens';
 
-export const TOKENS = {
-  DataSource: Symbol.for('DataSource'),
-  AccountRepository: Symbol.for('AccountRepository'),
-  PersonRepository: Symbol.for('PersonRepository'),
-  ApiTokenRepository: Symbol.for('ApiTokenRepository'),
-  CardRepository: Symbol.for('CardRepository'),
-  TransactionRepository: Symbol.for('TransactionRepository'),
-  ApiTokenService: Symbol.for('ApiTokenService'),
-  ComplianceProvider: Symbol.for('ComplianceProvider'),
-  CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
-  LoginPersonUseCase: Symbol.for('LoginPersonUseCase'),
-  CreateAccountUseCase: Symbol.for('CreateAccountUseCase'),
-  ListAccountsUseCase: Symbol.for('ListAccountsUseCase'),
-  CreateCardUseCase: Symbol.for('CreateCardUseCase'),
-  ListAccountCardsUseCase: Symbol.for('ListAccountCardsUseCase'),
-  ListAllCardsUseCase: Symbol.for('ListAllCardsUseCase'),
-  CreateTransactionUseCase: Symbol.for('CreateTransactionUseCase'),
-  CreateInternalTransferUseCase: Symbol.for('CreateInternalTransferUseCase'),
-  ListAccountTransactionsUseCase: Symbol.for('ListAccountTransactionsUseCase'),
-  GetAccountBalanceUseCase: Symbol.for('GetAccountBalanceUseCase'),
-  RevertTransactionUseCase: Symbol.for('RevertTransactionUseCase'),
-} as const;
+export { TOKENS };
 
 export function setupContainer(): void {
   container.register<DataSource>(TOKENS.DataSource, {

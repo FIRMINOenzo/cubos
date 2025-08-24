@@ -52,23 +52,6 @@ describe('Create Internal Transfer Use Case', () => {
     });
   });
 
-  it.only('test', async () => {
-    const account = await accountRepository.save({
-      branch: faker.number.int({ min: 100, max: 999 }).toString(),
-      account: `${faker.number.int({ min: 1000000, max: 9999999 })}-${faker.number.int({ min: 1, max: 9 })}`,
-      personId: person.id,
-      balance: 50000,
-      isDeleted: false,
-    });
-    const createdAccount = await accountRepository.findOne({
-      where: {
-        id: account.id,
-      },
-    });
-
-    console.log(createdAccount);
-  });
-
   describe('Success scenarios', () => {
     it('should create internal transfer and update both account balances', async () => {
       const request: CreateInternalTransferRequest = {

@@ -62,6 +62,13 @@ router.get(
       .listAccountTransactions(req, res, next),
 );
 
+router.get(
+  '/:accountId/balance',
+  authMiddleware,
+  (req, res, next) =>
+    void container.resolve(AccountController).getAccountBalance(req, res, next),
+);
+
 router.post(
   '/:accountId/transactions',
   authMiddleware,

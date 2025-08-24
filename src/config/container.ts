@@ -33,6 +33,7 @@ export const TOKENS = {
   CreateTransactionUseCase: Symbol.for('CreateTransactionUseCase'),
   CreateInternalTransferUseCase: Symbol.for('CreateInternalTransferUseCase'),
   ListAccountTransactionsUseCase: Symbol.for('ListAccountTransactionsUseCase'),
+  GetAccountBalanceUseCase: Symbol.for('GetAccountBalanceUseCase'),
 } as const;
 
 export function setupContainer(): void {
@@ -129,5 +130,11 @@ export function setupContainer(): void {
     TOKENS.ListAccountTransactionsUseCase,
     require('../domains/account/use-cases/list-account-transactions.usecase')
       .ListAccountTransactionsUseCase,
+  );
+
+  container.registerSingleton(
+    TOKENS.GetAccountBalanceUseCase,
+    require('../domains/account/use-cases/get-account-balance.usecase')
+      .GetAccountBalanceUseCase,
   );
 }

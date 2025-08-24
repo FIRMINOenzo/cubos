@@ -20,6 +20,7 @@ import { ListAllCardsUseCase } from '../domains/account/use-cases/list-all-cards
 import { CreateTransactionUseCase } from '../domains/account/use-cases/create-transaction.usecase';
 import { CreateInternalTransferUseCase } from '../domains/account/use-cases/create-internal-transfer.usecase';
 import { ListAccountTransactionsUseCase } from '../domains/account/use-cases/list-account-transactions.usecase';
+import { GetAccountBalanceUseCase } from '../domains/account/use-cases/get-account-balance.usecase';
 import { testDataSource } from './setup';
 
 export const TOKENS = {
@@ -41,6 +42,7 @@ export const TOKENS = {
   CreateTransactionUseCase: Symbol.for('CreateTransactionUseCase'),
   CreateInternalTransferUseCase: Symbol.for('CreateInternalTransferUseCase'),
   ListAccountTransactionsUseCase: Symbol.for('ListAccountTransactionsUseCase'),
+  GetAccountBalanceUseCase: Symbol.for('GetAccountBalanceUseCase'),
 } as const;
 
 export function setupTestContainer(): void {
@@ -128,6 +130,11 @@ export function setupTestContainer(): void {
   container.registerSingleton<ListAccountTransactionsUseCase>(
     TOKENS.ListAccountTransactionsUseCase,
     ListAccountTransactionsUseCase,
+  );
+
+  container.registerSingleton<GetAccountBalanceUseCase>(
+    TOKENS.GetAccountBalanceUseCase,
+    GetAccountBalanceUseCase,
   );
 }
 

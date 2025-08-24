@@ -21,6 +21,7 @@ export const TOKENS = {
   ListAccountsUseCase: Symbol.for('ListAccountsUseCase'),
   CreateCardUseCase: Symbol.for('CreateCardUseCase'),
   ListAccountCardsUseCase: Symbol.for('ListAccountCardsUseCase'),
+  ListAllCardsUseCase: Symbol.for('ListAllCardsUseCase'),
 } as const;
 
 export function setupContainer(): void {
@@ -85,5 +86,11 @@ export function setupContainer(): void {
     TOKENS.ListAccountCardsUseCase,
     require('../domains/account/use-cases/list-account-cards.usecase')
       .ListAccountCardsUseCase,
+  );
+
+  container.registerSingleton(
+    TOKENS.ListAllCardsUseCase,
+    require('../domains/account/use-cases/list-all-cards.usecase')
+      .ListAllCardsUseCase,
   );
 }

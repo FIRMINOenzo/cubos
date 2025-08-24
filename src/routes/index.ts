@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Router as ExpressRouter } from 'express';
 import { accountRoutes } from './account.routes';
+import { cardRoutes } from './card.routes';
 import { loginRoutes } from './login.routes';
 import { personRoutes } from './person.routes';
 
@@ -16,6 +17,7 @@ router.get('/', (req, res) => {
 });
 
 router.use('/accounts', accountRoutes);
+router.use('/cards', cardRoutes);
 router.use('/login', loginRoutes);
 router.use('/people', personRoutes);
 

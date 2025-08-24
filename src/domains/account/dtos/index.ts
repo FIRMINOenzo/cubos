@@ -4,3 +4,6 @@ export * from './create-card.request';
 export * from './card.response';
 export * from './list-cards.request';
 export * from './paginated-cards.response';
+export * from './create-transaction.request';
+export * from './transaction.response';
+export * from './create-internal-transfer.request';

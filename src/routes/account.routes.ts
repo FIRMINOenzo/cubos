@@ -7,6 +7,8 @@ import { authMiddleware } from '../middleware/auth.middleware';
 import {
   CreateAccountRequest,
   CreateCardRequest,
+  CreateTransactionRequest,
+  CreateInternalTransferRequest,
 } from '../domains/account/dtos';
 
 const router: ExpressRouter = Router();
@@ -49,6 +51,30 @@ router.post(
     ),
   (req, res, next) =>
     void container.resolve(AccountController).createCard(req, res, next),
+);
+
+router.post(
+  '/:accountId/transactions',
+  authMiddleware,
+  (req, res, next) =>
+    void validationMiddleware<CreateTransactionRequest>(
+      CreateTransactionRequest,
+    )(req, res, next),
+  (req, res, next) =>
+    void container.resolve(AccountController).createTransaction(req, res, next),
+);
+
+router.post(
+  '/:accountId/transactions/internal',
+  authMiddleware,
+  (req, res, next) =>
+    void validationMiddleware<CreateInternalTransferRequest>(
+      CreateInternalTransferRequest,
+    )(req, res, next),
+  (req, res, next) =>
+    void container
+      .resolve(AccountController)
+      .createInternalTransfer(req, res, next),
 );
 
 export { router as accountRoutes };

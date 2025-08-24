@@ -1,7 +1,13 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import { Repository } from 'typeorm';
-import { Account, ApiToken, Person, Card } from '../database/entities';
+import { Repository, DataSource } from 'typeorm';
+import {
+  Account,
+  ApiToken,
+  Person,
+  Card,
+  Transaction,
+} from '../database/entities';
 import { ApiTokenService } from '../services/api-token.service';
 import { ComplianceProvider } from '../providers/compliance-api/compliance.provider';
 import { CreatePersonUseCase } from '../domains/person/use-cases/create-person.usecase';
@@ -11,13 +17,17 @@ import { ListAccountsUseCase } from '../domains/account/use-cases/list-accounts.
 import { CreateCardUseCase } from '../domains/account/use-cases/create-card.usecase';
 import { ListAccountCardsUseCase } from '../domains/account/use-cases/list-account-cards.usecase';
 import { ListAllCardsUseCase } from '../domains/account/use-cases/list-all-cards.usecase';
+import { CreateTransactionUseCase } from '../domains/account/use-cases/create-transaction.usecase';
+import { CreateInternalTransferUseCase } from '../domains/account/use-cases/create-internal-transfer.usecase';
 import { testDataSource } from './setup';
 
 export const TOKENS = {
+  DataSource: Symbol.for('DataSource'),
   AccountRepository: Symbol.for('AccountRepository'),
   PersonRepository: Symbol.for('PersonRepository'),
   ApiTokenRepository: Symbol.for('ApiTokenRepository'),
   CardRepository: Symbol.for('CardRepository'),
+  TransactionRepository: Symbol.for('TransactionRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
@@ -27,10 +37,16 @@ export const TOKENS = {
   CreateCardUseCase: Symbol.for('CreateCardUseCase'),
   ListAccountCardsUseCase: Symbol.for('ListAccountCardsUseCase'),
   ListAllCardsUseCase: Symbol.for('ListAllCardsUseCase'),
+  CreateTransactionUseCase: Symbol.for('CreateTransactionUseCase'),
+  CreateInternalTransferUseCase: Symbol.for('CreateInternalTransferUseCase'),
 } as const;
 
 export function setupTestContainer(): void {
   container.clearInstances();
+
+  container.register<DataSource>(TOKENS.DataSource, {
+    useValue: testDataSource,
+  });
 
   container.register<Repository<Account>>(TOKENS.AccountRepository, {
     useFactory: () => testDataSource.getRepository(Account),
@@ -46,6 +62,10 @@ export function setupTestContainer(): void {
 
   container.register<Repository<Card>>(TOKENS.CardRepository, {
     useFactory: () => testDataSource.getRepository(Card),
+  });
+
+  container.register<Repository<Transaction>>(TOKENS.TransactionRepository, {
+    useFactory: () => testDataSource.getRepository(Transaction),
   });
 
   container.registerSingleton<ApiTokenService>(
@@ -91,6 +111,16 @@ export function setupTestContainer(): void {
   container.registerSingleton<ListAllCardsUseCase>(
     TOKENS.ListAllCardsUseCase,
     ListAllCardsUseCase,
+  );
+
+  container.registerSingleton<CreateTransactionUseCase>(
+    TOKENS.CreateTransactionUseCase,
+    CreateTransactionUseCase,
+  );
+
+  container.registerSingleton<CreateInternalTransferUseCase>(
+    TOKENS.CreateInternalTransferUseCase,
+    CreateInternalTransferUseCase,
   );
 }
 

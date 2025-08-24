@@ -3,16 +3,24 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 
 import 'reflect-metadata';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { AppDataSource } from '../database/data-source';
-import { Account, ApiToken, Person, Card } from '../database/entities';
+import {
+  Account,
+  ApiToken,
+  Person,
+  Card,
+  Transaction,
+} from '../database/entities';
 import { container } from 'tsyringe';
 
 export const TOKENS = {
+  DataSource: Symbol.for('DataSource'),
   AccountRepository: Symbol.for('AccountRepository'),
   PersonRepository: Symbol.for('PersonRepository'),
   ApiTokenRepository: Symbol.for('ApiTokenRepository'),
   CardRepository: Symbol.for('CardRepository'),
+  TransactionRepository: Symbol.for('TransactionRepository'),
   ApiTokenService: Symbol.for('ApiTokenService'),
   ComplianceProvider: Symbol.for('ComplianceProvider'),
   CreatePersonUseCase: Symbol.for('CreatePersonUseCase'),
@@ -22,9 +30,15 @@ export const TOKENS = {
   CreateCardUseCase: Symbol.for('CreateCardUseCase'),
   ListAccountCardsUseCase: Symbol.for('ListAccountCardsUseCase'),
   ListAllCardsUseCase: Symbol.for('ListAllCardsUseCase'),
+  CreateTransactionUseCase: Symbol.for('CreateTransactionUseCase'),
+  CreateInternalTransferUseCase: Symbol.for('CreateInternalTransferUseCase'),
 } as const;
 
 export function setupContainer(): void {
+  container.register<DataSource>(TOKENS.DataSource, {
+    useValue: AppDataSource,
+  });
+
   container.register<Repository<Account>>(TOKENS.AccountRepository, {
     useFactory: () => AppDataSource.getRepository(Account),
   });
@@ -39,6 +53,10 @@ export function setupContainer(): void {
 
   container.register<Repository<Card>>(TOKENS.CardRepository, {
     useFactory: () => AppDataSource.getRepository(Card),
+  });
+
+  container.register<Repository<Transaction>>(TOKENS.TransactionRepository, {
+    useFactory: () => AppDataSource.getRepository(Transaction),
   });
 
   container.registerSingleton(
@@ -92,5 +110,17 @@ export function setupContainer(): void {
     TOKENS.ListAllCardsUseCase,
     require('../domains/account/use-cases/list-all-cards.usecase')
       .ListAllCardsUseCase,
+  );
+
+  container.registerSingleton(
+    TOKENS.CreateTransactionUseCase,
+    require('../domains/account/use-cases/create-transaction.usecase')
+      .CreateTransactionUseCase,
+  );
+
+  container.registerSingleton(
+    TOKENS.CreateInternalTransferUseCase,
+    require('../domains/account/use-cases/create-internal-transfer.usecase')
+      .CreateInternalTransferUseCase,
   );
 }

@@ -4,11 +4,8 @@ import { CreateAccountUseCase } from '../domains/account/use-cases/create-accoun
 import { ListAccountsUseCase } from '../domains/account/use-cases/list-accounts.usecase';
 import { CreateCardUseCase } from '../domains/account/use-cases/create-card.usecase';
 import { ListAccountCardsUseCase } from '../domains/account/use-cases/list-account-cards.usecase';
-import {
-  CreateAccountRequest,
-  AccountResponse,
-  CardResponse,
-} from '../domains/account/dtos';
+import { CreateTransactionUseCase } from '../domains/account/use-cases/create-transaction.usecase';
+import { CreateInternalTransferUseCase } from '../domains/account/use-cases/create-internal-transfer.usecase';
 import { TOKENS } from '../config/container';
 
 @injectable()
@@ -22,11 +19,15 @@ export class AccountController {
     private readonly createCardUseCase: CreateCardUseCase,
     @inject(TOKENS.ListAccountCardsUseCase)
     private readonly listAccountCardsUseCase: ListAccountCardsUseCase,
+    @inject(TOKENS.CreateTransactionUseCase)
+    private readonly createTransactionUseCase: CreateTransactionUseCase,
+    @inject(TOKENS.CreateInternalTransferUseCase)
+    private readonly createInternalTransferUseCase: CreateInternalTransferUseCase,
   ) {}
 
   createAccount = async (
-    req: Request<object, AccountResponse, CreateAccountRequest>,
-    res: Response<AccountResponse>,
+    req: Request,
+    res: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
@@ -45,7 +46,7 @@ export class AccountController {
 
   listAccounts = async (
     req: Request,
-    res: Response<AccountResponse[]>,
+    res: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
@@ -61,7 +62,7 @@ export class AccountController {
 
   createCard = async (
     req: Request,
-    res: Response<CardResponse>,
+    res: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
@@ -82,7 +83,7 @@ export class AccountController {
 
   listAccountCards = async (
     req: Request,
-    res: Response<CardResponse[]>,
+    res: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
@@ -94,6 +95,48 @@ export class AccountController {
       });
 
       res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createTransaction = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const { accountId } = req.params;
+      const createTransactionRequest = req.body;
+
+      const result = await this.createTransactionUseCase.execute({
+        request: createTransactionRequest,
+        accountId,
+        jwtPayload: req.user!,
+      });
+
+      res.status(201).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createInternalTransfer = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const { accountId } = req.params;
+      const createInternalTransferRequest = req.body;
+
+      const result = await this.createInternalTransferUseCase.execute({
+        request: createInternalTransferRequest,
+        accountId,
+        jwtPayload: req.user!,
+      });
+
+      res.status(201).json(result);
     } catch (error) {
       next(error);
     }

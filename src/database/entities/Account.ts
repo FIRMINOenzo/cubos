@@ -36,6 +36,9 @@ export class Account extends BaseEntity {
   @UpdateDateColumn({ type: 'timestamp', nullable: false })
   updatedAt: Date;
 
+  @Column({ type: 'bigint', default: 0 })
+  balance: number;
+
   @Column({ type: 'boolean', default: false })
   isDeleted: boolean;
 }

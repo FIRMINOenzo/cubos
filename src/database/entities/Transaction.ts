@@ -44,6 +44,13 @@ export class Transaction extends BaseEntity {
   @JoinColumn({ name: 'revertedTransactionId' })
   revertedTransaction?: Transaction;
 
+  @Column({ type: 'uuid', nullable: true })
+  linkedTransactionId?: string;
+
+  @OneToOne(() => Transaction, { nullable: true })
+  @JoinColumn({ name: 'linkedTransactionId' })
+  linkedTransaction?: Transaction;
+
   @CreateDateColumn({ type: 'timestamp', nullable: false })
   createdAt: Date;
 

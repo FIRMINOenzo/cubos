@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-require-imports */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
 import 'reflect-metadata';
 import { Repository, DataSource } from 'typeorm';
 import { AppDataSource } from '../database/data-source';
@@ -14,6 +10,20 @@ import {
 } from '../database/entities';
 import { container } from 'tsyringe';
 import { TOKENS } from './tokens';
+import { ApiTokenService } from '../services/api-token.service';
+import { ComplianceProvider } from '../providers/compliance-api/compliance.provider';
+import { CreatePersonUseCase } from '../domains/person/use-cases/create-person.usecase';
+import { LoginPersonUseCase } from '../domains/person/use-cases/login-person.usecase';
+import { CreateAccountUseCase } from '../domains/account/use-cases/create-account.usecase';
+import { ListAccountsUseCase } from '../domains/account/use-cases/list-accounts.usecase';
+import { CreateCardUseCase } from '../domains/account/use-cases/create-card.usecase';
+import { ListAccountCardsUseCase } from '../domains/account/use-cases/list-account-cards.usecase';
+import { ListAllCardsUseCase } from '../domains/account/use-cases/list-all-cards.usecase';
+import { CreateTransactionUseCase } from '../domains/account/use-cases/create-transaction.usecase';
+import { CreateInternalTransferUseCase } from '../domains/account/use-cases/create-internal-transfer.usecase';
+import { ListAccountTransactionsUseCase } from '../domains/account/use-cases/list-account-transactions.usecase';
+import { GetAccountBalanceUseCase } from '../domains/account/use-cases/get-account-balance.usecase';
+import { RevertTransactionUseCase } from '../domains/account/use-cases/revert-transaction.usecase';
 
 export { TOKENS };
 
@@ -42,86 +52,52 @@ export function setupContainer(): void {
     useFactory: () => AppDataSource.getRepository(Transaction),
   });
 
-  container.registerSingleton(
-    TOKENS.ApiTokenService,
-    require('../services/api-token.service').ApiTokenService,
-  );
+  container.registerSingleton(TOKENS.ApiTokenService, ApiTokenService);
 
-  container.registerSingleton(
-    TOKENS.ComplianceProvider,
-    require('../providers/compliance-api/compliance.provider')
-      .ComplianceProvider,
-  );
+  container.registerSingleton(TOKENS.ComplianceProvider, ComplianceProvider);
 
-  container.registerSingleton(
-    TOKENS.CreatePersonUseCase,
-    require('../domains/person/use-cases/create-person.usecase')
-      .CreatePersonUseCase,
-  );
+  container.registerSingleton(TOKENS.CreatePersonUseCase, CreatePersonUseCase);
 
-  container.registerSingleton(
-    TOKENS.LoginPersonUseCase,
-    require('../domains/person/use-cases/login-person.usecase')
-      .LoginPersonUseCase,
-  );
+  container.registerSingleton(TOKENS.LoginPersonUseCase, LoginPersonUseCase);
 
   container.registerSingleton(
     TOKENS.CreateAccountUseCase,
-    require('../domains/account/use-cases/create-account.usecase')
-      .CreateAccountUseCase,
+    CreateAccountUseCase,
   );
 
-  container.registerSingleton(
-    TOKENS.ListAccountsUseCase,
-    require('../domains/account/use-cases/list-accounts.usecase')
-      .ListAccountsUseCase,
-  );
+  container.registerSingleton(TOKENS.ListAccountsUseCase, ListAccountsUseCase);
 
-  container.registerSingleton(
-    TOKENS.CreateCardUseCase,
-    require('../domains/account/use-cases/create-card.usecase')
-      .CreateCardUseCase,
-  );
+  container.registerSingleton(TOKENS.CreateCardUseCase, CreateCardUseCase);
 
   container.registerSingleton(
     TOKENS.ListAccountCardsUseCase,
-    require('../domains/account/use-cases/list-account-cards.usecase')
-      .ListAccountCardsUseCase,
+    ListAccountCardsUseCase,
   );
 
-  container.registerSingleton(
-    TOKENS.ListAllCardsUseCase,
-    require('../domains/account/use-cases/list-all-cards.usecase')
-      .ListAllCardsUseCase,
-  );
+  container.registerSingleton(TOKENS.ListAllCardsUseCase, ListAllCardsUseCase);
 
   container.registerSingleton(
     TOKENS.CreateTransactionUseCase,
-    require('../domains/account/use-cases/create-transaction.usecase')
-      .CreateTransactionUseCase,
+    CreateTransactionUseCase,
   );
 
   container.registerSingleton(
     TOKENS.CreateInternalTransferUseCase,
-    require('../domains/account/use-cases/create-internal-transfer.usecase')
-      .CreateInternalTransferUseCase,
+    CreateInternalTransferUseCase,
   );
 
   container.registerSingleton(
     TOKENS.ListAccountTransactionsUseCase,
-    require('../domains/account/use-cases/list-account-transactions.usecase')
-      .ListAccountTransactionsUseCase,
+    ListAccountTransactionsUseCase,
   );
 
   container.registerSingleton(
     TOKENS.GetAccountBalanceUseCase,
-    require('../domains/account/use-cases/get-account-balance.usecase')
-      .GetAccountBalanceUseCase,
+    GetAccountBalanceUseCase,
   );
 
   container.registerSingleton(
     TOKENS.RevertTransactionUseCase,
-    require('../domains/account/use-cases/revert-transaction.usecase')
-      .RevertTransactionUseCase,
+    RevertTransactionUseCase,
   );
 }

@@ -47,7 +47,7 @@ A aplicação estará disponível em `http://localhost:3000`
 ### Comandos de teste
 
 ```bash
-# Executar todos os testes
+# Executar todos os testes (Banco de dados precisa estar rodando)
 pnpm test
 ```
 

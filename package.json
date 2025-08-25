@@ -18,7 +18,8 @@
     "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts",
     "migration:run": "typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/database/data-source.ts",
-    "start:dev": "bash scripts/dev.sh"
+    "start:dev": "bash scripts/dev.sh",
+    "start:dev:npm": "bash scripts/dev-npm.sh"
   },
   "keywords": [
     "nodejs",
